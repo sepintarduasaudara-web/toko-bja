@@ -12,6 +12,7 @@
 .text-on-primary-container{color:var(--on-primary-container)}
 .text-on-secondary{color:var(--on-secondary)}
 .text-on-secondary-container{color:var(--on-secondary-container)}
+.text-on-success{color:var(--on-success)}
 .text-on-success-container{color:var(--on-success-container)}
 .text-on-surface{color:var(--on-surface)}
 .text-on-surface-variant{color:var(--on-surface-variant)}
@@ -62,6 +63,7 @@
 .items-stretch{align-items:stretch}
 .justify-between{justify-content:space-between}
 .justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
 .leading-none{line-height:1}
 .leading-tight{line-height:1.25}
 .line-through{text-decoration:line-through}
@@ -161,6 +163,7 @@
 .min-h-\[48px\]{min-height:48px}
 .min-h-\[52px\]{min-height:52px}
 .min-h-\[56px\]{min-height:56px}
+.min-h-\[60px\]{min-height:60px}
 .-top-1{top:-4px}
 .-right-1{right:-4px}
 .left-3\.5{left:14px}
@@ -170,10 +173,12 @@
 .border-b{border-bottom-width:1px}
 .border-l-2{border-left-width:2px}
 .border-t{border-top-width:1px}
+.border-error{border-color:var(--error)}
 .border-outline{border-color:var(--outline)}
 .border-outline-variant{border-color:var(--outline-variant)}
 .border-primary{border-color:var(--primary)}
 .border-secondary{border-color:var(--secondary)}
+.border-success{border-color:var(--success)}
 .border-tertiary{border-color:var(--tertiary)}
 .border-warning{border-color:var(--warning)}
 .border-warning\/30{border-color:color-mix(in srgb,var(--warning) 30%,transparent)}

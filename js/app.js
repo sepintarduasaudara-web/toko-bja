@@ -35,7 +35,8 @@ const HAL = {
   pengaturan: { ikon: 'tune', nama: 'Pengaturan', isi: 'Channel, tarif, dan pengguna' },
   pindah: { ikon: 'swap_horiz', nama: 'Pindah Saldo', warna: 'atm', isi: 'Antar akun dan kas' },
   keluar: { ikon: 'payments', nama: 'Pengeluaran', isi: 'Listrik, servis, dan lainnya' },
-  produk: { ikon: 'inventory_2', nama: 'Produk & Stok', warna: 'toko', isi: 'Harga, stok, dan bahan' },
+  produk: { ikon: 'inventory_2', nama: 'Produk', warna: 'toko', isi: 'Nama, harga, foto, dan Qty' },
+  stok: { ikon: 'inventory_2', nama: 'Stok', warna: 'toko', isi: 'Tambah dan kurangi stok' },
   tambah: { ikon: 'add', nama: 'Tambah Transaksi', bebas: 1 },
   profil: { ikon: 'person', nama: 'Profil', bebas: 1 },
   pin: { ikon: 'key', nama: 'Ganti PIN', bebas: 1 }
@@ -175,7 +176,7 @@ const Halaman = {
   profil() {
     let di = 'otomatis'; try { di = localStorage.bja_tema || di; } catch (e) { }
     const isi = `<section class="${KARTU} p-gmd flex items-center justify-between gap-gmd"><div class="flex items-center gap-gmd min-w-0">${foto(B.me.nama, 'w-12 h-12')}<div class="min-w-0"><p class="font-headline text-title-md">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant break-words">${esc(B.me.email)}</p></div></div>${lencana(B.me.peran, 'ungu')}</section>
-<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>${lebar() || !boleh('cv') ? '' : `
+<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk', 'stok'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'stok', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>${lebar() || !boleh('cv') ? '' : `
 <section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Usaha lain</h2><a href="#/cv" class="${KARTU} p-gmd flex items-center justify-between gap-gsm"><span class="flex items-center gap-gsm min-w-0"><span class="w-10 h-10 rounded-md ${LENCANA.ungu} flex items-center justify-center shrink-0">${ms('school', 'text-title-lg')}</span><span class="min-w-0"><span class="block font-headline text-label-lg text-on-surface">Buka Akun CV</span><span class="block font-body text-label-sm text-on-surface-variant">Penjualan ke sekolah, menunya terpisah</span></span></span>${ms('chevron_right', 'text-title-lg text-on-surface-variant')}</a></section>`}
 <section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Tampilan</h2>${pilAksi('tema', [['otomatis', 'Otomatis'], ['terang', 'Terang'], ['gelap', 'Gelap']], di)}</section>
 <!--printer-->
@@ -195,11 +196,13 @@ const isian = (kunci, label, o = {}) => { const id = 'i-' + kunci.replace('.', '
 const pilih = (kunci, label, isi, kelas = '') => `<label class="isian flex flex-col gap-gxs"><span class="${LBL}">${label}</span><select data-isi="${kunci}" class="${kelas}">${isi}</select></label>`;
 const opsi = (l, kini) => l.map(([v, t]) => `<option value="${esc(v)}"${v === kini ? ' selected' : ''}>${esc(t)}</option>`).join('');
 const akunOpsi = () => B.akun.map(a => [a.id, `${a.nama} (${rp(a.saldo)})`]);
+/* Sumber dana dikelompokkan: uang Toko dan uang ATM Mini tidak tertukar */
+const opsiSumber = (kini, lain = []) => { const k = (t, l) => l.length ? `<optgroup label="${t}">${opsi(l.map(a => [a.id, `${a.nama} (${rp(a.saldo)})`]), kini)}</optgroup>` : ''; return k('Akun Toko', B.akun.filter(a => a.id === 'kas-toko')) + k('Akun Mini ATM', B.akun.filter(a => a.id !== 'kas-toko')) + opsi(lain, kini); };
 const namaAkun = id => (B.akun.find(a => a.id === id) || {}).nama || id, saldoAkun = id => (B.akun.find(a => a.id === id) || { saldo: 0 }).saldo;
 
 /* ---------- Router: jawaban lambat dari halaman lama tidak menimpa halaman baru ---------- */
 let urut = 0;
-const INDUK = { produk: 'pengaturan' };
+const INDUK = { produk: 'pengaturan', stok: 'pengaturan' };
 async function tampil(diam) {
   if (!B) return;
   let id = location.hash.slice(2) || 'beranda';

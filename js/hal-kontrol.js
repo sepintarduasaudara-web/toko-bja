@@ -116,7 +116,7 @@ document.addEventListener('change', async e => {
 });
 
 /* ---------- Pengeluaran ---------- */
-const KELUAR = ['Listrik', 'Internet dan pulsa', 'Servis mesin', 'Sewa', 'Gaji', 'Transportasi', 'Perlengkapan', 'Lainnya'];
+const KELUAR = ['Listrik', 'Internet dan pulsa', 'Servis mesin', 'Sewa', 'Gaji', 'Transportasi', 'Perlengkapan', 'Operasional', 'Makan karyawan', 'Lainnya'];
 const keluarBaru = () => ({ id: uid(), unit: 'Toko', kategori: 'Listrik', akun: 'kas-toko', jumlah: 0, ket: '', tanggal: B.hariIni });
 let keluarKini = [];
 const SKELUAR = { menunggu: ['Menunggu Pemilik', 'oranye'], aktif: ['Disetujui', 'hijau'], ditolak: ['Ditolak', 'merah'], 'diajukan batal': ['Menunggu Batal', 'oranye'], batal: ['Dibatalkan', 'merah'] };
@@ -126,19 +126,20 @@ function daftarKeluar() {
   const t = keluarKini.filter(x => x.status === 'menunggu'), l = keluarKini.filter(x => x.status !== 'menunggu').slice(0, 30), blok = (j, d) => `<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">${j}</h2>${d}</section>`;
   return (t.length ? blok(`Menunggu Persetujuan Pemilik (${t.length})`, t.map(kartuKeluar).join('')) : '') + blok('Pengeluaran Terakhir', l.map(kartuKeluar).join('') || `<p class="redup">Belum ada pengeluaran ${milik() ? '30' : '7'} hari terakhir.</p>`);
 }
-const efekKeluar = () => { const s = St.kel; return kotakDampak([[s.akun, -s.jumlah]], `Pembelian barang untuk dijual atau bahan dicatat ${milik() ? 'di Pengaturan > Produk &amp; Stok' : 'Pemilik di Produk &amp; Stok'}, bukan di sini.${milik() ? '' : ' Saldo berubah setelah Pemilik menyetujui.'}`); };
-Halaman.keluar = async () => {
+const efekKeluar = () => { const s = St.kel; return kotakDampak([[s.akun, -s.jumlah]], `Pembelian barang untuk dijual atau bahan dicatat ${milik() ? 'di Pengaturan > Stok' : 'Pemilik di menu Stok'}, bukan di sini.${milik() ? '' : ' Saldo berubah setelah Pemilik menyetujui.'}`); };
+Halaman.keluar = () => isiKeluar(halamanBiasa);
+async function isiKeluar(bungkus) {
   keluarKini = await Data.ambil('keluar.list'); const s = st('kel', keluarBaru()), desk = lebar(), daftar = daftarKeluar();
-  return halamanBiasa('keluar', 'Catat biaya listrik, servis, gaji, dan lainnya.', `<section class="${KARTU} p-gmd flex flex-col gap-gmd"><div class="flex flex-col gap-gxs"><span class="${LBL}">Untuk Usaha</span>${pil('kel.unit', [['ATM', 'ATM Mini'], ['Toko', 'Toko'], ['Umum', 'Umum']], s.unit)}</div>${pilih('kel.kategori', 'Kategori', opsi(KELUAR.map(k => [k, k]), s.kategori), 'min-h-[48px]')}${isian('kel.jumlah', 'Jumlah (Rp)', { rp: 1, uk: 'besar', atr: 'required placeholder="0"' })}<div class="grid ${desk ? 'grid-cols-2' : ''} gap-gmd">${pilih('kel.akun', 'Dibayar Dari', opsi(akunOpsi(), s.akun), 'min-h-[48px]')}${milik() ? isian('kel.tanggal', 'Tanggal', { tipe: 'date', uk: 'angka', atr: `max="${B.hariIni}" required` }) : ''}</div>${isian('kel.ket', 'Keterangan', { atr: 'maxlength="200" placeholder="Wajib untuk kategori Lainnya"' })}<div class="flex flex-col gap-gxs"><span class="${LBL}">Foto Bukti (nota atau kuitansi)</span><label class="min-h-[44px] px-gmd rounded-md border border-dashed border-outline bg-isian text-on-surface-variant flex items-center justify-center gap-gxs font-headline text-label-md hover:border-secondary cursor-pointer min-w-0">${ms('upload_file', 'text-title-md')}<span id="namabukti" class="truncate">JPG / PNG / PDF</span><input id="bukti" type="file" class="sr" accept="image/jpeg,image/png,application/pdf"></label></div></section>${desk ? daftar : ''}`,
+  return bungkus('keluar', 'Catat biaya operasional karyawan, listrik, servis, dan lainnya.', `<section class="${KARTU} p-gmd flex flex-col gap-gmd"><div class="flex flex-col gap-gxs"><span class="${LBL}">Untuk Usaha</span>${pil('kel.unit', [['ATM', 'ATM Mini'], ['Toko', 'Toko'], ['Umum', 'Umum']], s.unit)}</div>${pilih('kel.kategori', 'Kategori', opsi(KELUAR.map(k => [k, k]), s.kategori), 'min-h-[48px]')}${isian('kel.jumlah', 'Jumlah (Rp)', { rp: 1, uk: 'besar', atr: 'required placeholder="0"' })}<div class="grid ${desk ? 'grid-cols-2' : ''} gap-gmd">${pilih('kel.akun', 'Sumber Dana', opsiSumber(s.akun), 'min-h-[48px]')}${milik() ? isian('kel.tanggal', 'Tanggal', { tipe: 'date', uk: 'angka', atr: `max="${B.hariIni}" required` }) : ''}</div>${isian('kel.ket', 'Keterangan', { atr: 'maxlength="200" placeholder="Wajib untuk kategori Lainnya"' })}<div class="flex flex-col gap-gxs"><span class="${LBL}">Foto Bukti (nota atau kuitansi)</span><label class="min-h-[44px] px-gmd rounded-md border border-dashed border-outline bg-isian text-on-surface-variant flex items-center justify-center gap-gxs font-headline text-label-md hover:border-secondary cursor-pointer min-w-0">${ms('upload_file', 'text-title-md')}<span id="namabukti" class="truncate">JPG / PNG / PDF</span><input id="bukti" type="file" class="sr" accept="image/jpeg,image/png,application/pdf"></label></div></section>${desk ? daftar : ''}`,
     { form: 'keluar', kanan: `<section class="flex flex-col gap-gmd" id="efek">${efekKeluar()}</section>${desk ? '' : daftar}`, bawah: `<p class="salah" role="alert"></p><button class="utama">${milik() ? 'Simpan Pengeluaran' : 'Kirim ke Pemilik'}</button>` });
-};
+}
 Ubah.kel = (k, x) => { if (x.dataset.isi) $('#efek').innerHTML = efekKeluar(); };
 Form.keluar = async (_, f) => {
   const s = St.kel, berkas = $('#bukti', f).files[0]; if (!s.jumlah) throw new Error('Isi jumlah pengeluaran.');
   if (!milik() && !berkas && !s.tanpaBukti) { s.tanpaBukti = true; throw new Error('Foto bukti belum dipilih. Pilih fotonya, atau tekan Kirim sekali lagi untuk mengirim tanpa bukti.'); }
   const muat = berkas ? await siapkanBerkas(berkas) : null;
   const r = await kirim('keluar.simpan', { id: s.id, tanggal: s.tanggal, unit: s.unit, kategori: s.kategori, akunSumber: s.akun, jumlah: s.jumlah, keterangan: s.ket }, `Pengeluaran ${s.kategori} ${rp(s.jumlah)}`);
-  St.kel = { ...keluarBaru(), unit: s.unit, akun: s.akun }; tampil(true); if (!r.tunda) toast(r.menunggu ? 'Terkirim, menunggu persetujuan Pemilik' : 'Pengeluaran tersimpan');
+  St.kel = { ...keluarBaru(), unit: s.unit, akun: s.akun, kategori: s.kategori }; tampil(true); if (!r.tunda) toast(r.menunggu ? 'Terkirim, menunggu persetujuan Pemilik' : 'Pengeluaran tersimpan');
   if (muat) { if (r.tunda) toast('Foto bukti belum terkirim. Unggah lagi setelah pengeluaran tersimpan.', true); else { await unggah('keluar', s.id, muat); tampil(true); } }
 };
 document.addEventListener('change', async e => {
@@ -225,7 +226,7 @@ function perluTindakan(d, tutup) {
   (d.batal || []).forEach(x => merah('Pengajuan Batal • ' + x.judul, `${x.alasan} • Oleh ${x.oleh}`, `data-aksi="tinjaubatal" data-id="${esc(x.id)}"`));
   (d.selisih || []).forEach(x => merah('Selisih ' + x.akun + ' • ' + rp(x.selisih), `${x.catatan} • Oleh ${x.kasir}`, 'data-aksi="tinjauselisih"'));
   (d.keluar || []).forEach(x => merah('Pengeluaran ' + x.kategori + ' • ' + rp(x.jumlah), `${x.keterangan ? x.keterangan + ' • ' : ''}Oleh ${x.kasir}`, `data-aksi="tinjaukeluar" data-id="${esc(x.id)}"`));
-  d.stok.slice(0, 3).forEach(x => kuning(`Stok ${x.nama} Menipis`, `Sisa ${jml(x.stok)} ${x.satuan} (Min. ${jml(x.minimum)} ${x.satuan})`, 'inventory_2', milik() ? 'produk' : '')); if (d.stok.length > 3) kuning(`${d.stok.length - 3} barang lain menipis`, 'Lihat di Produk & Stok', 'inventory_2', milik() ? 'produk' : '');
+  d.stok.slice(0, 3).forEach(x => kuning(`Stok ${x.nama} Menipis`, `Sisa ${jml(x.stok)} ${x.satuan} (Min. ${jml(x.minimum)} ${x.satuan})`, 'inventory_2', milik() ? 'stok' : '')); if (d.stok.length > 3) kuning(`${d.stok.length - 3} barang lain menipis`, 'Lihat di menu Stok', 'inventory_2', milik() ? 'stok' : '');
   d.tenggat.slice(0, 2).forEach(p => kuning(`${teksDekat(p)} • ${p.jenisCetak}`, `${p.namaPelanggan} • ${p.statusProses}`, 'print', 'pesanan')); if (d.tenggat.length > 2) kuning(`${d.tenggat.length - 2} pesanan lain jatuh tempo`, 'Lihat di Pesanan Cetak', 'print', 'pesanan');
   const n = l.length, t = tutup && tutup.daftar[0];
   if (t) { const h = t.waktu.slice(0, 10); l.push(`<a href="#/tutup" class="rounded-md bg-isian border border-outline-variant p-gsm flex items-start justify-between gap-gsm"><div><p class="font-headline text-label-md text-on-surface">Tutup Kasir ${h === B.hariIni ? 'Hari Ini' : h === geser(B.hariIni, -1) ? 'Kemarin' : esc(tglPendek(h))}</p><p class="font-body text-label-sm text-on-surface-variant tabular-nums">Selisih ${esc(t.akun)}: ${rp(t.selisih)}</p></div>${t.status === 'menunggu' ? ms('warning', 'text-warning text-title-md shrink-0') : ms('check_circle', 'text-success text-title-md shrink-0')}</a>`); }
