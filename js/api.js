@@ -1,6 +1,6 @@
 /* TOKO BJA - Sambungan ke server dan simpanan data di perangkat */
 'use strict';
-const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data', 'foto.ambil', 'stok.riwayat', 'keluar.list', 'berkas.lihat', 'cv.list', 'cv.profil', 'cv.dokumen', 'cv.foto', 'cv.nomor', 'cv.sekolah']); // hanya aksi baca yang boleh diulang otomatis
+const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data', 'foto.ambil', 'stok.riwayat', 'keluar.list', 'berkas.lihat', 'cv.list', 'cv.profil', 'cv.dokumen', 'cv.foto', 'cv.nomor', 'cv.sekolah', 'kirim.list', 'kirim.ambil', 'kirim.info', 'kirim.mulai', 'kirim.berkas']); // yang boleh diulang otomatis: aksi baca, dan kiriman file yang dikenali server dari id-nya
 class ApiError extends Error { constructor(kode, pesan) { super(pesan); this.kode = kode; } }
 const jeda = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -14,8 +14,8 @@ const Simpan = {
 
 const API = {
   saatSesiHabis: () => { }, saatGantiPin: () => { },
-  async panggil(action, payload = {}) {
-    const token = Simpan.token, res = await this._kirim({ action, token, payload }, 0);
+  async panggil(action, payload = {}, batas) {
+    const token = Simpan.token, res = await this._kirim({ action, token, payload }, 0, batas);
     if (res.ok) return res.data;
     const e = res.error || {};
     if (token === Simpan.token) this._sesi(e, action); // abaikan jawaban milik sesi sebelumnya
@@ -25,21 +25,21 @@ const API = {
     if (e.code === 'AUTH' && action !== 'auth.login') this.saatSesiHabis(e.message);
     if (e.code === 'GANTI_PIN') this.saatGantiPin();
   },
-  async _kirim(req, coba) {
+  async _kirim(req, coba, lama = 45000) {
     const c = window.CONFIG;
     if (!c) throw new ApiError('CONFIG', 'Berkas js/config.js salah tulis atau tidak ada. Isinya harus satu baris: window.CONFIG = { GAS_URL: \'alamat /exec\' };');
     if (!/^(https:\/\/script\.google\.com\/.+)?\/exec$/.test(c.GAS_URL || '')) throw new ApiError('CONFIG', c.GAS_URL ? 'Alamat server di js/config.js salah. Harus diawali https://script.google.com/ dan berakhiran /exec.' : 'Alamat server belum diisi di js/config.js.');
-    const ctrl = new AbortController(), batas = setTimeout(() => ctrl.abort(), 45000);
+    const ctrl = new AbortController(), batas = setTimeout(() => ctrl.abort(), lama);
     let res;
     try {
       // text/plain supaya browser tidak mengirim pemeriksaan awal (preflight) yang ditolak Apps Script
       const r = await fetch(window.CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), signal: ctrl.signal });
       res = JSON.parse(await r.text());
     } catch (e) {
-      if (BACA.has(req.action) && coba < 2) { await jeda(600 * (coba + 1)); return this._kirim(req, coba + 1); }
+      if (BACA.has(req.action) && coba < 2) { await jeda(600 * (coba + 1)); return this._kirim(req, coba + 1, lama); }
       throw new ApiError('JARINGAN', 'Tidak dapat terhubung ke server. Periksa internet Anda.');
     } finally { clearTimeout(batas); }
-    if (!res.ok && res.error && res.error.code === 'SERVER_BUSY' && coba < 2) { await jeda(700 * (coba + 1)); return this._kirim(req, coba + 1); } // belum ada yang tertulis, aman diulang
+    if (!res.ok && res.error && res.error.code === 'SERVER_BUSY' && coba < 2) { await jeda(700 * (coba + 1)); return this._kirim(req, coba + 1, lama); } // belum ada yang tertulis, aman diulang
     return res;
   }
 };

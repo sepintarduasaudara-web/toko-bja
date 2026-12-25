@@ -71,6 +71,7 @@
 .min-w-0{min-width:0}
 .min-w-6{min-width:24px}
 .mx-auto{margin-left:auto;margin-right:auto}
+.object-cover{object-fit:cover}
 .overflow-hidden{overflow:hidden}
 .overflow-x-auto{overflow-x:auto}
 .relative{position:relative}
@@ -98,6 +99,7 @@
 .px-page-margin{padding-left:20px;padding-right:20px}
 .py-0\.5{padding-top:2px;padding-bottom:2px}
 .py-1{padding-top:4px;padding-bottom:4px}
+.py-glg{padding-top:24px;padding-bottom:24px}
 .py-gmd{padding-top:16px;padding-bottom:16px}
 .py-gsm{padding-top:8px;padding-bottom:8px}
 .py-gxl{padding-top:32px;padding-bottom:32px}
