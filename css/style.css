@@ -116,3 +116,6 @@ dialog.pratinjau-dok{width:min(960px,calc(100% - 24px));height:calc(100dvh - 24p
 .maju{height:10px;border-radius:99px;background:var(--surface-container-high);overflow:hidden}.maju i{display:block;height:100%;background:var(--primary);transition:width .3s}
 .nomor-kirim{font:800 56px/64px var(--f-headline);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--primary)}
 .qr-kirim{flex-shrink:0;align-self:center;width:min(260px,100%);border-radius:16px;overflow:hidden;border:1px solid var(--outline-variant)}.qr-kirim svg{display:block;width:100%}
+.bawah a{position:relative}.bawah .lencana-nav:not([hidden]){position:absolute;top:0;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:18px}.bawah .lencana-nav[hidden]{display:none}
+.cari-kasir{position:sticky;top:0;z-index:5;background:var(--surface);padding:8px 0;margin:-8px 0}.cari-kasir label{max-width:none}.cari-kasir input{min-height:52px;font-size:16px;border:2px solid var(--tertiary)}
+.aksi-baris .tombol{width:44px;padding:0;flex-shrink:0}

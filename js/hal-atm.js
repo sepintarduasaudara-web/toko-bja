@@ -260,12 +260,13 @@ Halaman.pengaturan = async () => {
 };
 Aksi.tambahatur = () => { const t = St.atur.tab; if (t === 'target') location.hash = '#/keluar'; else bukaEditor(t === 'pengguna' ? 'orang' : t); };
 Ubah.atur = async k => {
+  if (/^prd/.test(k)) return tampil(true); // saringan produk
   if (k !== 'q') { St.atur.q = ''; return; }
-  const q = St.atur.q.trim().toLowerCase(), t = St.atur.tab, ada = l => l.some(x => (x.nama + ' ' + (x.email || '')).toLowerCase().includes(q));
+  const q = St.atur.q.trim().toLowerCase(), t = St.atur.tab, ada = l => l.some(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || ''), q));
   if (q && ['akun', 'produk', 'pengguna'].includes(t) && !ada(aturKini[t === 'pengguna' ? 'orang' : t])) { const lain = [['akun', 'akun'], ['produk', 'produk'], ['pengguna', 'orang']].find(x => ada(aturKini[x[1]])); if (lain) { St.atur.tab = lain[0]; await tampil(true); const c = $('[data-isi="atur.q"]'); if (c) { c.focus(); c.setSelectionRange(99, 99); } return; } }
   const h = $('#daftaratur'); if (h) h.innerHTML = (await Atur[St.atur.tab]()).daftar;
 };
-const cariAtur = l => { const q = (St.atur.q || '').trim().toLowerCase(); return q ? l.filter(x => (x.nama + ' ' + (x.email || '')).toLowerCase().includes(q)) : l; };
+const cariAtur = l => { const q = (St.atur.q || '').trim(); return q ? l.filter(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || ''), q)) : l; };
 const KISI2 = () => lebar() ? 'grid grid-cols-2 gap-gmd' : 'flex flex-col gap-gsm';
 const wadahDaftar = d => ({ daftar: d, isi: `<section id="daftaratur" class="${KISI2()}">${d}</section>` });
 const TANDA_AKTIF = v => `<span class="px-gsm py-0.5 rounded-full ${v ? 'bg-success-container text-on-success-container' : 'bg-surface-container text-on-surface-variant'} font-headline text-label-sm shrink-0">${v ? 'Aktif' : 'Nonaktif'}</span>`;

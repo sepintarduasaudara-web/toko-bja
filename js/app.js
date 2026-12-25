@@ -70,7 +70,7 @@ const tombolBel = () => `<button type="button" data-aksi="lonceng" aria-label="P
 const kotakCari = (kunci, contoh) => { const [h, k] = kunci.split('.'); return `<label class="flex-1 max-w-md block"><span class="sr">Cari</span><div class="relative flex items-center">${ms('search', 'absolute left-3.5 text-on-surface-variant text-title-lg')}<input type="search" data-isi="${kunci}" value="${esc(st(h, {})[k] || '')}" placeholder="${esc(contoh)}" autocomplete="off" class="w-full ${lebar() ? 'min-h-[44px]' : 'min-h-[48px]'} pl-11 pr-gmd rounded-full bg-kartu border border-outline-variant text-body-md text-on-surface"></div></label>`; };
 
 /* ---------- Susunan layar: komputer (kepala, isi, panel kanan) dan HP (kepala, isi, kaki) ---------- */
-const kepalaMeja = (kunci = 'cari.q', contoh = 'Cari produk ATK, no nota, atau no tujuan...') => `<header class="flex items-center justify-between gap-gmd">${kotakCari(kunci, contoh)}
+const kepalaMeja = (kunci = 'cari.q', contoh = 'Cari produk ATK, no nota, atau no tujuan...') => `<header class="flex items-center justify-between gap-gmd">${kunci ? kotakCari(kunci, contoh) : '<span></span>'}
 <div class="flex items-center gap-gmd shrink-0"><div class="flex items-center gap-gxs px-gsm py-gxs rounded-full bg-primary-container text-on-primary-container font-body text-label-md">${ms('verified_user', 'text-title-md')}<span>${esc(B.me.peran)}</span></div>${tombolBel()}
 <a href="#/profil" class="flex items-center gap-gsm">${foto(B.me.nama)}<div class="leading-tight"><p class="font-headline text-label-lg text-on-surface">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">${shift()} • ${esc(tglPendek(B.hariIni))}</p></div></a></div></header>`;
 const tundaHtml = () => ruangCv() ? '' : Tunda.html(); // transaksi ATM dan Toko yang tertunda tidak tampil di Akun CV
@@ -119,10 +119,12 @@ document.addEventListener('keydown', e => {
   if (g && e.key === 'Backspace' && !x.value) { const s = x.previousElementSibling; if (s) { s.value = ''; s.focus(); e.preventDefault(); } }
   if (x.type === 'search' && e.key === 'Enter') { e.preventDefault(); if (x.dataset.isi === 'cari.q') cariUmum(x.value.trim()); }
 });
+/* Semua kata harus ada, urutannya bebas: "a4 warna" menemukan "Foto copy A4 warna" */
+const cocokCari = (teks, q) => { const t = String(teks).toLowerCase(); return q.toLowerCase().split(/\s+/).every(k => t.includes(k)); };
 /* Pencarian dari Beranda dan ATM: produk dibuka di kasir, selain itu dicari di riwayat */
 async function cariUmum(q) {
   if (!q) return; const hal = location.hash.slice(2) || 'beranda'; St.cari.q = '';
-  if (hal !== 'atm') { const l = await Data.ambil('toko.ambil').catch(() => []); if (l.some(p => p.tipe !== 'bahan' && p.nama.toLowerCase().includes(q.toLowerCase()))) { if (!St.jual) St.jual = jualBaru(); St.jual.q = q; St.jual.kat = 'semua'; location.hash = '#/toko'; return; } }
+  if (hal !== 'atm') { const l = await Data.ambil('toko.ambil').catch(() => []); if (l.some(p => p.tipe !== 'bahan' && cocokCari(p.nama + ' ' + p.kategori, q))) { if (!St.jual) St.jual = jualBaru(); St.jual.q = q; St.jual.kat = 'semua'; location.hash = '#/toko'; return; } }
   St.riw = { ...riwayatAwal(), rentang: 'minggu', unit: hal === 'atm' ? 'ATM' : 'semua', q }; location.hash = '#/riwayat';
 }
 function pasangBoot(b) {
@@ -135,12 +137,12 @@ function pasangBoot(b) {
 const lencanaNav = k => `<span data-lencana="${k}"${Lencana[k] ? '' : ' hidden'} class="lencana-nav inline-flex items-center justify-center min-w-6 h-6 px-gxs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm tabular-nums">${Lencana[k]}</span>`;
 function kerangka() {
   kerangka.cv = ruangCv() && !B.gantiPin && boleh('cv'); if (kerangka.cv) return kerangkaCv();
-  const bisa = id => !B.gantiPin && boleh(id), bwh = (id, label) => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${label}</span></a>`;
+  const bisa = id => !B.gantiPin && boleh(id), bwh = (id, label) => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${label}</span>${id === 'filemasuk' ? lencanaNav(id) : ''}</a>`, file = !milik() && bisa('filemasuk'); // Kasir paling sering menerima file, jadi ada di menu bawah
   $('#app').innerHTML = `<div class="kerangka${B.gantiPin ? ' polos' : ''}"><aside class="sisi"><div class="flex flex-col gap-glg"><div class="flex items-center gap-gsm py-gxs px-1">${merek()}<div class="lebar"><p class="font-headline text-title-lg text-on-surface leading-none">${esc(B.toko.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">ATM Mini &amp; Toko</p></div></div>
 <nav aria-label="Menu utama" class="nav-kiri">${MENU_KIRI.filter(bisa).map(id => `<a href="#/${id}" data-menu="${id}" title="${esc(labelHal(id))}" class="${id === 'pesanan' ? 'pesanan' : HAL[id].warna || ''}"><span>${ms(HAL[id].ikon)}<span class="lebar">${esc(labelHal(id))}</span></span>${id in Lencana ? lencanaNav(id) : ''}</a>`).join('')}</nav></div>
 <div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${bisa('cv') ? pindahRuang('cv', 'school', 'Buka Akun CV') : ''}<div id="tersimpan"></div><button type="button" data-aksi="gantitema" aria-label="Mode Gelap / Terang" class="flex items-center gap-gsm min-h-[44px] px-gmd rounded-md border border-outline-variant text-on-surface hover:bg-surface-container font-headline text-label-md transition-colors">${ms('dark_mode', 'text-title-md')}<span class="lebar">Mode Gelap / Terang</span></button></div></aside>
 <div id="isi" tabindex="-1"></div>
-<nav class="bawah" aria-label="Navigasi bawah">${bwh('beranda', 'Beranda')}${bwh('riwayat', 'Riwayat')}<a href="#/tambah" aria-label="Tambah transaksi cepat"><span class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">${ms('add', 'text-headline-sm')}</span></a>${bwh('pesanan', 'Pesanan')}${bwh('profil', 'Profil')}</nav></div>`;
+<nav class="bawah${file ? ' enam' : ''}" aria-label="Navigasi bawah">${bwh('beranda', 'Beranda')}${bwh('riwayat', 'Riwayat')}<a href="#/tambah" aria-label="Tambah transaksi cepat"><span class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">${ms('add', 'text-headline-sm')}</span></a>${bwh('pesanan', 'Pesanan')}${file ? bwh('filemasuk', 'File Masuk') : ''}${bwh('profil', 'Profil')}</nav></div>`;
   statusSimpan();
 }
 /* Satu-satunya pintu antara ATM & Toko dan Akun CV */
@@ -265,7 +267,7 @@ const Tunda = {
     statusSimpan(); if (!sibuk()) tampil(true);
   }
 };
-function setelahSimpan(r) { Data.kosongkan(); if (r && r.akun) { B.akun = r.akun; Simpan.boot = B; } return r; }
+function setelahSimpan(r) { Data.kosongkan(); if (r && (r.akun || r.kategori)) { if (r.akun) B.akun = r.akun; if (r.kategori) B.kategori = r.kategori; Simpan.boot = B; } return r; }
 async function kirim(action, payload, judul) {
   if (!milik()) delete payload.tanggal; // tanggal transaksi Kasir selalu ditentukan server
   try { return setelahSimpan(await API.panggil(action, payload)); }
