@@ -30,11 +30,19 @@ async function berkas(req, nama) {
   const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r;
 }
 
+/* config.js berisi alamat server: jaringan dulu, supaya alamat baru langsung dipakai */
+async function setelan(req) {
+  const c = await caches.open(SIMPANAN);
+  const jaringan = fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(req, r.clone()); return r; }), cadangan = async () => (await c.match(req)) || jaringan;
+  return Promise.race([jaringan.catch(cadangan), new Promise(ok => setTimeout(ok, 4000)).then(cadangan)]);
+}
+
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET') return;
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return e.respondWith(berkas(q, HURUF));
   if (u.origin !== location.origin) return;
   const akar = new URL(RUMAH, self.registration.scope).pathname;
   if (q.mode === 'navigate') { if (u.pathname === akar || u.pathname === akar + 'index.html') e.respondWith(halaman(q)); return; } // kirim.html milik pelanggan tidak disentuh
+  if (u.pathname.endsWith('/js/config.js')) return e.respondWith(setelan(q));
   if (/\/(js|css)\//.test(u.pathname) ? u.searchParams.has('v') : /\/(ikon\/|manifest\.json$)/.test(u.pathname)) e.respondWith(berkas(q, SIMPANAN));
 });
