@@ -19,3 +19,5 @@ async function pasangAplikasi() {
   dialog(`<div class="flex flex-col gap-gmd"><div class="flex items-center gap-gmd"><img src="ikon/ikon-192.png" alt="" width="64" height="64"><h2>Pasang Toko BJA</h2></div><ol class="langkah-pasang">${langkah.map(x => `<li>${x}</li>`).join('')}</ol><button type="button" class="utama" data-aksi="tutupdialog">Mengerti</button></div>`);
 }
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));
+/* Dari tautan "Pasang aplikasi" di landing page: langsung tampilkan petunjuknya */
+if (location.search === '?pasang') addEventListener('load', () => { history.replaceState(null, '', './?masuk'); if (!terpasang()) pasangAplikasi(); });

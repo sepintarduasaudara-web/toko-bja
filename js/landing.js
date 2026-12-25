@@ -30,6 +30,10 @@
     const baru = JSON.stringify(h.data); if (baru !== lama) pasang(h.data);
     try { localStorage.removeItem('bja_landing_mati'); localStorage.setItem(simpanan, baru); } catch (e) { }
   })().catch(() => { }); // tanpa internet: teks bawaan tetap terbaca
+  /* Pasang aplikasi. Tawaran browser ditahan supaya pelanggan tidak ikut ditawari aplikasi kasir. */
+  let ajakan = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ajakan = e; });
+  document.querySelector('#pasang').addEventListener('click', e => { if (!ajakan) return; e.preventDefault(); const a = ajakan; ajakan = null; a.prompt(); });
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }));
   const menu = semua('nav a[href^="#"]');
   const tandai = () => { let k = menu[0]; menu.forEach(a => { if (!a.hidden && document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * .4) k = a; }); menu.forEach(a => a.classList.toggle('kini', a === k)); };
   addEventListener('scroll', tandai, { passive: true }); tandai();

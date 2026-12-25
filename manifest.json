@@ -4,7 +4,7 @@
   "short_name": "Toko BJA",
   "description": "Kasir ATM Mini, Foto Copy, ATK, dan Percetakan",
   "lang": "id",
-  "start_url": "./",
+  "start_url": "./?app",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
