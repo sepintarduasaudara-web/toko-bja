@@ -182,12 +182,12 @@ function rinciTrx(x) {
 <div class="rounded-lg bg-isian p-gmd flex flex-col gap-gsm border border-outline-variant">${barisRinci('Unit &amp; Jenis', UNIT[x.unit][0] + ' • ' + jenisTrx(x), 'font-headline text-label-md text-on-surface')}${barisRinci(x.t === 'atm' ? 'Channel Sumber' : 'Akun', x.akun)}${barisRinci('Tujuan / Item', x.t === 'atm' ? x.tujuan : (x.item || []).join(', ') || (x.t === 'bayar' || x.t === 'cicil' ? x.judul : ''), 'font-mono text-label-md text-on-surface tabular-nums')}${barisRinci('Pelanggan', x.pelanggan)}${barisRinci('Kasir Bertugas', x.kasir)}${barisRinci('Rincian', x.info)}${barisRinci('Keterangan', x.keterangan)}${x.laba == null ? '' : barisRinci('Laba', rp(x.laba), 'font-headline text-label-md ' + (x.laba < 0 ? 'text-error' : 'text-success'))}
 <div class="pt-gsm border-t border-outline-variant flex items-center justify-between"><span class="font-headline text-label-lg text-on-surface">Total Nominal</span><span class="font-headline text-title-lg text-primary tabular-nums">${rp(x.nominal)}</span></div></div>
 ${b ? `<div class="rounded-lg bg-warning-container/60 dark:bg-warning-container/40 border border-warning/30 p-gmd flex flex-col gap-gxs"><div class="flex items-center gap-gxs text-on-warning-container">${ms('info', 'text-title-md')}<p class="font-headline text-label-lg">Alasan Pengajuan Pembatalan</p></div><p class="font-body text-on-warning-container break-words">“${esc(b.alasan)}”</p><p class="font-body text-label-sm text-on-warning-container/80 tabular-nums">Diajukan oleh ${esc(b.oleh)} • ${esc(b.waktu.slice(11, 16))} WIB</p></div>` : ''}
-<div class="flex flex-col gap-gsm"><p class="font-headline text-label-lg text-on-surface">Jejak Audit (Tidak Dapat Dihapus)</p><div class="flex flex-col gap-gsm pl-gsm border-l-2 border-outline-variant">${jejak.map(([a, n, w]) => `<div><p class="font-body text-label-sm text-on-surface">${a} <span class="font-semibold">${esc(n)}</span></p><p class="font-mono text-label-sm text-on-surface-variant tabular-nums">${esc(waktuPanjang(String(w)))}</p></div>`).join('')}</div></div>`;
+<div class="flex flex-col gap-gsm"><p class="font-headline text-label-lg text-on-surface">Jejak Audit</p><div class="flex flex-col gap-gsm pl-gsm border-l-2 border-outline-variant">${jejak.map(([a, n, w]) => `<div><p class="font-body text-label-sm text-on-surface">${a} <span class="font-semibold">${esc(n)}</span></p><p class="font-mono text-label-sm text-on-surface-variant tabular-nums">${esc(waktuPanjang(String(w)))}</p></div>`).join('')}</div></div>`;
 }
 const TOMBOL_KECIL = 'w-full min-h-[44px] px-gmd rounded-md font-headline text-label-md flex items-center justify-center gap-gxs transition-colors';
 function aksiTrx(x) {
   const id = x.batal && esc(x.batal.id);
-  return `${milik() && menungguBatal(x) ? `<button type="button" data-aksi="putusbatal" data-id="${id}" data-setuju="1" class="w-full min-h-[56px] px-gmd rounded-md bg-error text-on-error font-headline text-label-lg flex items-center justify-center gap-gsm hover:opacity-95">${ms('check_circle', 'text-title-lg')}<span>Setujui Pembatalan</span></button><button type="button" data-aksi="putusbatal" data-id="${id}" class="${TOMBOL_KECIL} border border-outline-variant text-on-surface hover:bg-surface-container">Tolak (Transaksi Tetap Sah)</button>` : tombolBatal(x.t, x)}
+  return `${milik() && menungguBatal(x) ? `<button type="button" data-aksi="putusbatal" data-id="${id}" data-setuju="1" class="w-full min-h-[56px] px-gmd rounded-md bg-error text-on-error font-headline text-label-lg flex items-center justify-center gap-gsm hover:opacity-95">${ms('check_circle', 'text-title-lg')}<span>Setujui Pembatalan</span></button><button type="button" data-aksi="putusbatal" data-id="${id}" class="${TOMBOL_KECIL} border border-outline-variant text-on-surface hover:bg-surface-container">Tolak (Transaksi Tetap Sah)</button>` : tombolUbahTrx(x) + tombolBatal(x.t, x)}
 ${/^https:\/\//.test(x.bukti || '') ? `<a class="${TOMBOL_KECIL} border border-outline-variant text-on-surface" href="${esc(x.bukti)}" target="_blank" rel="noopener">${ms('image', 'text-title-md')}Lihat Bukti Transfer</a>` : ''}${x.t === 'keluar' && x.adaBukti ? `<button type="button" data-aksi="lihatbukti" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} border border-outline-variant text-on-surface">${ms('image', 'text-title-md')}Lihat Foto Bukti</button>` : ''}${x.t === 'keluar' && x.status === 'menunggu' && milik() ? `<button type="button" data-aksi="tinjaukeluar" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} bg-surface-container text-on-surface">${ms('task_alt', 'text-title-md')}Tinjau Pengeluaran</button>` : ''}${!x.lama && ['atm', 'jual', 'bayar', 'cicil'].includes(x.t) ? `<button type="button" data-aksi="cetakulang" data-t="${x.t}" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} bg-surface-container text-on-surface hover:opacity-90">${ms('receipt', 'text-title-md')}<span>Cetak Ulang Struk ${Cetak.kertas}mm</span></button>` : ''}`;
 }
 Halaman.riwayat = async () => {
@@ -205,7 +205,7 @@ Halaman.riwayat = async () => {
   const l = saringRiwayat(), x = l.find(y => y.id === s.pilih) || l.find(menungguBatal) || l[0]; s.pilih = x ? x.id : '';
   return meja({
     cari: ['riw.q', 'Cari no nota, no rekening, atau kasir...'],
-    isi: `${judulMeja('Riwayat Transaksi & Pembatalan', 'Semua transaksi dan pembatalan tersimpan permanen lengkap dengan jejak audit siapa, kapan, dan alasannya.', rentang + tombolFilter)}${spandukBatal}${pilUnit}${saring}<div id="hasil" class="flex flex-col gap-gmd">${isiRiwayat()}</div>`,
+    isi: `${judulMeja('Riwayat Transaksi & Pembatalan', milik() ? 'Pilih transaksi, lalu tekan Edit atau Hapus di panel kanan. Setiap perubahan tercatat di log.' : 'Semua transaksi dan pembatalan, lengkap dengan siapa, kapan, dan alasannya.', rentang + tombolFilter)}${spandukBatal}${pilUnit}${saring}<div id="hasil" class="flex flex-col gap-gmd">${isiRiwayat()}</div>`,
     kanan: x ? rinciTrx(x) : '<h2 class="font-headline text-title-lg">Detail Transaksi</h2><p class="redup">Pilih transaksi di tabel untuk melihat rinciannya.</p>',
     bawah: x ? `<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${aksiTrx(x)}</div>` : ''
   });
@@ -239,7 +239,8 @@ const SIMPAN = () => `<p class="salah" role="alert"></p><button class="utama">${
 const judulEditor = (atas, judul) => `<div><p class="font-body text-label-sm text-on-surface-variant">${atas}</p><h2 class="font-headline text-title-lg text-on-surface">${esc(judul)}</h2></div>`;
 /* Editor: {form, isi, bawah}. Satu isi dipakai untuk panel kanan dan dialog. */
 const Editor = {};
-function bukaEditor(jenis, id) {
+function bukaEditor(jenis, id, kode = '') {
+  if (jenis === 'produk') St.atur.kodeBaru = kode;
   St.atur[jenis] = id || 'baru';
   if (lebar()) return tampil(true);
   const e = Editor[jenis](id || 'baru'); dialog(`<form data-form="${e.form}"><div class="flex flex-col gap-gmd">${e.isi}</div><div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${SIMPAN()}${e.bawah || ''}<button type="button" class="tombol" data-aksi="tutupdialog">Batal</button></div></form>`);
@@ -256,17 +257,17 @@ Halaman.pengaturan = async () => {
   const tab = pil('atur.tab', [['akun', `Channel ATM (${akun.length})`], ['produk', `Produk (${produk.length})`], ['stok', `Stok (${produk.filter(p => p.tipe !== 'jasa' && p.aktif === 'ya').length})`], ['target', 'Target & Pengeluaran'], ['pengguna', `Pengguna & PIN (${orang.length})`], ['tarif', 'Tarif Admin'], ['toko', 'Identitas Toko'], ['struk', 'Cetak Struk'], ['lama', 'Data Lama']], s.tab, desk ? 'gap-gsm' : '');
   if (!desk) return hp({ kepala: judulHp('Pengaturan', '', tombol), atas: '', isi: tab + t.isi });
   const e = t.editor ? Editor[t.editor](St.atur[t.editor]) : t; if (e.siap) setTimeout(() => e.siap($('.kanan')));
-  return meja({ cari: ['atur.q', 'Cari channel ATM, produk ATK, atau pengguna...'], isi: `<div class="flex flex-col gap-gmd">${judulMeja('Pengaturan Toko & Channel', 'Kelola daftar channel ATM, harga & stok produk toko, target harian, serta hak akses kasir.', tombol)}${tab}</div>${t.isi}`, formKanan: e.form, jarak: 'gap-gmd', kanan: t.editor || t.kanan ? e.isi || t.kanan : '', bawah: e.form ? `<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${SIMPAN()}${e.bawah || ''}</div>` : '' });
+  return meja({ cari: s.tab === 'stok' ? [''] : ['atur.q', 'Cari channel ATM, produk ATK, atau pengguna...'], isi: `<div class="flex flex-col gap-gmd">${judulMeja('Pengaturan Toko & Channel', 'Kelola daftar channel ATM, harga & stok produk toko, target harian, serta hak akses kasir.', tombol)}${tab}</div>${t.isi}`, formKanan: e.form, jarak: 'gap-gmd', kanan: t.editor || t.kanan ? e.isi || t.kanan : '', bawah: e.form ? `<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${SIMPAN()}${e.bawah || ''}</div>` : '' });
 };
 Aksi.tambahatur = () => { const t = St.atur.tab; if (t === 'target') location.hash = '#/keluar'; else bukaEditor(t === 'pengguna' ? 'orang' : t); };
 Ubah.atur = async k => {
   if (/^prd/.test(k)) return tampil(true); // saringan produk
   if (k !== 'q') { St.atur.q = ''; return; }
-  const q = St.atur.q.trim().toLowerCase(), t = St.atur.tab, ada = l => l.some(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || ''), q));
+  const q = St.atur.q.trim().toLowerCase(), t = St.atur.tab, ada = l => l.some(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || '') + ' ' + (x.barcode || ''), q));
   if (q && ['akun', 'produk', 'pengguna'].includes(t) && !ada(aturKini[t === 'pengguna' ? 'orang' : t])) { const lain = [['akun', 'akun'], ['produk', 'produk'], ['pengguna', 'orang']].find(x => ada(aturKini[x[1]])); if (lain) { St.atur.tab = lain[0]; await tampil(true); const c = $('[data-isi="atur.q"]'); if (c) { c.focus(); c.setSelectionRange(99, 99); } return; } }
   const h = $('#daftaratur'); if (h) h.innerHTML = (await Atur[St.atur.tab]()).daftar;
 };
-const cariAtur = l => { const q = (St.atur.q || '').trim(); return q ? l.filter(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || ''), q)) : l; };
+const cariAtur = l => { const q = (St.atur.q || '').trim(); return q ? l.filter(x => cocokCari(x.nama + ' ' + (x.email || '') + ' ' + (x.kategori || '') + ' ' + (x.barcode || ''), q)) : l; };
 const KISI2 = () => lebar() ? 'grid grid-cols-2 gap-gmd' : 'flex flex-col gap-gsm';
 const wadahDaftar = d => ({ daftar: d, isi: `<section id="daftaratur" class="${KISI2()}">${d}</section>` });
 const TANDA_AKTIF = v => `<span class="px-gsm py-0.5 rounded-full ${v ? 'bg-success-container text-on-success-container' : 'bg-surface-container text-on-surface-variant'} font-headline text-label-sm shrink-0">${v ? 'Aktif' : 'Nonaktif'}</span>`;

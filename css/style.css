@@ -177,3 +177,10 @@ dialog.pratinjau-dok{width:min(960px,calc(100% - 24px));height:calc(100dvh - 24p
 .pasang-app[hidden]{display:none!important}.langkah-pasang{margin:0;padding-left:22px;list-style:decimal;display:flex;flex-direction:column;gap:8px}
 @media(min-width:1024px){.sisi{padding-top:calc(16px + var(--aman))}}@media(max-width:1023px){body::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--aman);background:#0E1C55;z-index:30}}
 .kartu-db .tombol,.kartu-db .tombol *{color:var(--on-surface)}
+
+/* Scan barcode, kamera, dan pencarian stok */
+.cari-kasir,.cari-stok{display:flex;gap:8px;align-items:center}.cari-kasir>label,.cari-stok>label{flex:1 1 0;min-width:0;max-width:none}.tombol-scan{flex-shrink:0;padding:0 14px}.cari-kasir .tombol-scan{min-height:52px;background:var(--tertiary);color:var(--on-tertiary);border-color:transparent}
+.kolom-kode input{flex:1;min-width:0}.panel-form .kolom-kode .tombol,dialog .kolom-kode .tombol{margin-top:0}
+.kamera{position:relative;overflow:hidden;border-radius:16px;background:#000;aspect-ratio:4/3}.kamera video{width:100%;height:100%;object-fit:cover;display:block}.bidik{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#FF4D4D;box-shadow:0 0 8px #FF4D4D}
+.hasil-scan{min-height:24px;font:600 16px/24px var(--f-headline);overflow-wrap:anywhere}.hasil-scan.baik{color:var(--success)}.hasil-scan.gagal{color:var(--error)}
+dialog .ketik-kode{flex-direction:row}.ketik-kode input{flex:1;min-width:0}.pilih-kode{justify-content:space-between;text-align:left;padding:8px 14px}.pilih-kode small{flex-shrink:0;max-width:45%;overflow-wrap:anywhere}
