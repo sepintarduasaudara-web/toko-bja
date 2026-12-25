@@ -29,8 +29,9 @@ const HAL = {
   cv: { ikon: 'edit_note', nama: 'Transaksi Manual', pendek: 'Manual', cv: 1 },
   cvsiplah: { ikon: 'school', nama: 'SIPLAH', pendek: 'SIPLAH', cv: 1 },
   cvdokumen: { ikon: 'folder', nama: 'Dokumen Pesanan', pendek: 'Dokumen', cv: 1 },
+  cvsekolah: { ikon: 'location_city', nama: 'Data Sekolah', pendek: 'Sekolah', cv: 1 },
   cvgrafik: { ikon: 'monitoring', nama: 'Grafik Pendapatan', pendek: 'Grafik', cv: 1 },
-  cvprofil: { ikon: 'store', nama: 'Profil CV', pendek: 'Profil CV', cv: 1 },
+  cvprofil: { ikon: 'store', nama: 'Profil CV', pendek: 'Profil', cv: 1 },
   pengaturan: { ikon: 'tune', nama: 'Pengaturan', isi: 'Channel, tarif, dan pengguna' },
   pindah: { ikon: 'swap_horiz', nama: 'Pindah Saldo', warna: 'atm', isi: 'Antar akun dan kas' },
   keluar: { ikon: 'payments', nama: 'Pengeluaran', isi: 'Listrik, servis, dan lainnya' },
@@ -39,7 +40,7 @@ const HAL = {
   profil: { ikon: 'person', nama: 'Profil', bebas: 1 },
   pin: { ikon: 'key', nama: 'Ganti PIN', bebas: 1 }
 };
-const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'pengaturan'], MENU_CV = ['cv', 'cvsiplah', 'cvdokumen', 'cvgrafik', 'cvprofil'];
+const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'pengaturan'], MENU_CV = ['cv', 'cvsiplah', 'cvdokumen', 'cvsekolah', 'cvgrafik', 'cvprofil'];
 const ruangCv = () => !!(HAL[location.hash.slice(2)] || {}).cv;
 const labelHal = id => HAL[id].nama;
 const boleh = id => !!HAL[id] && (!!HAL[id].bebas || B.menu.some(m => m.id === (HAL[id].cv ? 'cv' : id)));
@@ -147,7 +148,7 @@ function kerangkaCv() {
 <nav aria-label="Menu Akun CV" class="nav-kiri">${MENU_CV.map(id => `<a href="#/${id}" data-menu="${id}" title="${esc(labelHal(id))}"><span>${ms(HAL[id].ikon)}<span class="lebar">${esc(labelHal(id))}</span></span></a>`).join('')}</nav></div>
 <div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${pindahRuang('beranda', 'storefront', 'Buka ATM & Toko')}<button type="button" data-aksi="gantitema" aria-label="Mode Gelap / Terang" class="flex items-center gap-gsm min-h-[44px] px-gmd rounded-md border border-outline-variant text-on-surface hover:bg-surface-container font-headline text-label-md transition-colors">${ms('dark_mode', 'text-title-md')}<span class="lebar">Mode Gelap / Terang</span></button></div></aside>
 <div id="isi" tabindex="-1"></div>
-<nav class="bawah" aria-label="Navigasi bawah Akun CV">${MENU_CV.map(id => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${HAL[id].pendek}</span></a>`).join('')}</nav></div>`;
+<nav class="bawah enam" aria-label="Navigasi bawah Akun CV">${MENU_CV.map(id => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${HAL[id].pendek}</span></a>`).join('')}</nav></div>`;
 }
 const belumKirim = () => Tunda.daftar().length;
 function statusSimpan() {

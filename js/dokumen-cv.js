@@ -65,17 +65,28 @@ class PdfSurat extends Pdf {
     this.y = bawah + 8;
   }
   b_foto(b) {
-    const w = (this.W - 14) / 2, t = 178; for (let i = 0; i < b.l.length; i += 2) { this.ruang(t + 24); [0, 1].forEach(n => { if (i + n >= b.l.length) return; const g = b.l[i + n], x = this.m + n * (w + 14); this.petak(x, this.y, w, t); if (g) this.gambar(g, x + 4, this.y + 4, w - 8, t - 8); else this.teks(x + w / 2, this.y + t / 2, 'Tempel foto di sini', { uk: 9.5, tengah: true, warna: '#777777' }); this.teks(x + w / 2, this.y + t + 14, 'Foto ' + (i + n + 1), { uk: 9.5, tengah: true, warna: '#000000' }); }); this.y += t + 24; }
+    /* Satu foto dibuat besar di tengah. Bila jumlahnya ganjil, foto terakhir juga di tengah. */
+    const satu = b.l.length === 1, w = satu ? 380 : (this.W - 14) / 2, t = satu ? 285 : 178; for (let i = 0; i < b.l.length; i += 2) { this.ruang(t + 24); [0, 1].forEach(n => { if (i + n >= b.l.length) return; const g = b.l[i + n], x = i + 1 === b.l.length ? (this.L - w) / 2 : this.m + n * (w + 14); this.petak(x, this.y, w, t); if (g) this.gambar(g, x + 4, this.y + 4, w - 8, t - 8); else this.teks(x + w / 2, this.y + t / 2, 'Tempel foto di sini', { uk: 9.5, tengah: true, warna: '#777777' }); this.teks(x + w / 2, this.y + t + 14, 'Foto ' + (i + n + 1), { uk: 9.5, tengah: true, warna: '#000000' }); }); this.y += t + 24; }
   }
 }
-function pdfCv(judul, daftar) { const p = new PdfSurat(judul); daftar.forEach((b, i) => { if (i) p.halaman(); p.tulis(b); }); return p.byte(); }
+const susunHalaman = (p, daftar) => { daftar.forEach((b, i) => { if (i) p.halaman(); p.tulis(b); }); return p; };
+const pdfCv = (judul, daftar) => susunHalaman(new PdfSurat(judul), daftar).byte();
+/* Pratinjau di layar: hitungan letaknya sama dengan PDF, tetapi hasilnya gambar SVG. Jadi tampil juga di HP yang tidak bisa membuka PDF di dalam halaman. */
+class SuratLayar extends PdfSurat {
+  teks(x, y, s, { uk = 10, tebal, kanan, tengah, warna = '#1B2440' } = {}) { this.o.push(`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${uk}"${tebal ? ' font-weight="700"' : ''}${kanan ? ' text-anchor="end"' : tengah ? ' text-anchor="middle"' : ''} fill="${warna}">${esc(this.aman(s))}</text>`); }
+  garis(titik, warna = '#D8DDEC', tebal = 0.7) { this.o.push(`<polyline points="${titik.map(t => t.map(v => v.toFixed(2)).join(',')).join(' ')}" style="fill:none;stroke:${warna};stroke-width:${tebal}"/>`); }
+  kotak(x, y, l, t, warna) { this.o.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${l.toFixed(2)}" height="${t.toFixed(2)}" fill="${warna}"/>`); }
+  gambar(g, x, y, l, t) { this.o.push(`<image href="${g.url}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${l.toFixed(2)}" height="${t.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`); }
+  layar() { return this.hal.map((o, i) => `<svg class="lembar-surat" viewBox="0 0 ${this.L} ${this.T}" role="img" aria-label="Halaman ${i + 1} dari ${this.hal.length}">${o.join('')}</svg>`).join(''); }
+}
+const layarCv = (judul, daftar) => susunHalaman(new SuratLayar(judul), daftar).layar();
 
 /* ---------- Word (.docx) ---------- */
 function wordCv(judul, daftar) {
   const x = s => String(s ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), W = 9638, media = [];
   const run = (s, o = {}) => `<w:r><w:rPr>${o.tebal ? '<w:b/>' : ''}${o.uk ? `<w:sz w:val="${o.uk * 2}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(s)}</w:t></w:r>`;
   const par = (isi, o = {}) => `<w:p><w:pPr>${o.ikut ? '<w:keepNext/>' : ''}${o.baru ? '<w:pageBreakBefore/>' : ''}${o.garis ? '<w:pBdr><w:bottom w:val="thinThickSmallGap" w:sz="18" w:space="6" w:color="000000"/></w:pBdr>' : ''}<w:spacing w:before="${o.atas || 0}" w:after="${o.bawah || 0}"/>${o.rata ? `<w:jc w:val="${{ kanan: 'right', tengah: 'center' }[o.rata]}"/>` : ''}</w:pPr>${isi}</w:p>`;
-  const sel = (isi, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.gabung ? `<w:gridSpan w:val="${o.gabung}"/>` : ''}${o.latar ? '<w:shd w:val="clear" w:color="auto" w:fill="E9ECF5"/>' : ''}</w:tcPr>${isi}</w:tc>`;
+  const sel = (isi, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.gabung ? `<w:gridSpan w:val="${o.gabung}"/>` : ''}${o.latar ? '<w:shd w:val="clear" w:color="auto" w:fill="E9ECF5"/>' : ''}${o.tengah ? '<w:vAlign w:val="center"/>' : ''}</w:tcPr>${isi}</w:tc>`;
   const tabel = (w, baris, garis, kepala) => `<w:tbl><w:tblPr><w:tblW w:w="${w.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${garis ? `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="555555"/>`).join('')}</w:tblBorders>` : ''}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${garis ? 90 : 40}" w:type="dxa"/><w:right w:w="${garis ? 90 : 40}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(v => `<w:gridCol w:w="${v}"/>`).join('')}</w:tblGrid>${baris.map((r, i) => `<w:tr><w:trPr><w:cantSplit/>${kepala && !i ? '<w:tblHeader/>' : ''}</w:trPr>${r}</w:tr>`).join('')}</w:tbl>`;
   const gambar = (g, lpt, tpt, jangkar) => {
     let n = media.indexOf(g); if (n < 0) n = media.push(g) - 1; const s = Math.min(lpt / g.w, tpt / g.h), cx = Math.round(g.w * s * 12700), cy = Math.round(g.h * s * 12700), id = gambar.n = (gambar.n || 0) + 1;
@@ -91,7 +102,7 @@ function wordCv(judul, daftar) {
     kv: b => { const w = [2300, 240, W - 2540]; return tabel(w, b.l.map(([k, v]) => sel(par(run(k)), w[0]) + sel(par(run(':')), w[1]) + sel(par(run(v)), w[2]))) + par('', { bawah: 20 }); },
     tabel: b => { const w = bagi(b.kolom.map(k => k[1])), akhir = w[w.length - 1]; return tabel(w, [b.kolom.map((k, i) => sel(par(run(k[0], { uk: 9.5, tebal: true }), { rata: 'tengah', atas: 40, bawah: 40 }), w[i], { latar: true })).join(''), ...b.baris.map(r => r.map((v, i) => sel(par(run(v, { uk: 9.5 }), { rata: b.kolom[i][2], atas: 30, bawah: 30 }), w[i])).join('')), ...(b.kaki || []).map(([k, v]) => sel(par(run(k, { uk: 9.5, tebal: true }), { rata: 'kanan', atas: 40, bawah: 40 }), W - akhir, { gabung: w.length - 1 }) + sel(par(run(v, { uk: 9.5, tebal: true }), { rata: 'kanan', atas: 40, bawah: 40 }), akhir))], true, true) + par('', { bawah: 20 }); },
     ttd: b => { const w = [W / 2, W / 2], kol = (s, i) => { if (!s) return par(''); const o = { rata: 'tengah', ikut: true }; return [par(run(i ? b.tempat : ''), o), ...s.atas.map(v => par(run(v), o)), ...[0, 1, 2, 3].map(n => par(b.meterai && i && n === 1 ? run('Meterai Rp10.000', { uk: 8 }) : '', o)), par(run(s.nama || '(..............................)', { tebal: !!s.nama }), o), par(run(s.bawah), { rata: 'tengah' })].join(''); }; return par('', { ikut: true }) + tabel(w, [b.l.map((s, i) => sel(kol(s, i), w[i])).join('')]) + par(''); },
-    foto: b => { const w = [W / 2, W / 2], r = []; for (let i = 0; i < b.l.length; i += 2) r.push([0, 1].map(n => { const g = b.l[i + n]; return sel(i + n >= b.l.length ? par('') : (g ? par(gambar(g, 225, 170), { rata: 'tengah', atas: 60 }) : par(run('Tempel foto di sini', { uk: 9.5 }), { rata: 'tengah', atas: 1500, bawah: 1500 })) + par(run('Foto ' + (i + n + 1), { uk: 9.5 }), { rata: 'tengah', atas: 60, bawah: 60 }), w[n]); }).join('')); return tabel(w, r, true) + par(''); }
+    foto: b => { const w = [W / 2, W / 2], r = []; for (let i = 0; i < b.l.length; i += 2) r.push((i + 1 === b.l.length ? [0] : [0, 1]).map((n, _, kol) => { const g = b.l[i + n], akhir = kol.length === 1; return sel((g ? par(b.l.length === 1 ? gambar(g, 380, 285) : gambar(g, 225, 170), { rata: 'tengah', atas: 60 }) : par(run('Tempel foto di sini', { uk: 9.5 }), { rata: 'tengah', atas: 1500, bawah: 1500 })) + par(run('Foto ' + (i + n + 1), { uk: 9.5 }), { rata: 'tengah', atas: 60, bawah: 60 }), akhir ? W : w[n], { tengah: true, gabung: akhir ? 2 : 0 }); }).join('')); return tabel(w, r, true) + par(''); }
   };
   const isi = daftar.map((l, i) => l.map((b, n) => B[b.j](b, i > 0 && n === 0)).join('')).join('');
   const h = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', P = 'http://schemas.openxmlformats.org/package/2006', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', N = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', T = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
@@ -109,5 +120,5 @@ function wordCv(judul, daftar) {
 async function gambarSurat(url) {
   const g = new Image(); g.src = url; await g.decode(); const c = document.createElement('canvas'), s = Math.min(1, 1200 / Math.max(g.naturalWidth, g.naturalHeight)); c.width = Math.round(g.naturalWidth * s); c.height = Math.round(g.naturalHeight * s);
   const k = c.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); k.drawImage(g, 0, 0, c.width, c.height);
-  return { byte: Uint8Array.from(atob(c.toDataURL('image/jpeg', .85).split(',')[1]), h => h.charCodeAt(0)), w: c.width, h: c.height };
+  const jpg = c.toDataURL('image/jpeg', .85); return { url: jpg, byte: Uint8Array.from(atob(jpg.split(',')[1]), h => h.charCodeAt(0)), w: c.width, h: c.height };
 }
