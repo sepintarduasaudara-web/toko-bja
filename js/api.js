@@ -26,7 +26,9 @@ const API = {
     if (e.code === 'GANTI_PIN') this.saatGantiPin();
   },
   async _kirim(req, coba) {
-    if (!window.CONFIG.GAS_URL) throw new ApiError('CONFIG', 'Alamat server belum diisi di js/config.js.');
+    const c = window.CONFIG;
+    if (!c) throw new ApiError('CONFIG', 'Berkas js/config.js salah tulis atau tidak ada. Isinya harus satu baris: window.CONFIG = { GAS_URL: \'alamat /exec\' };');
+    if (!/^(https:\/\/script\.google\.com\/.+)?\/exec$/.test(c.GAS_URL || '')) throw new ApiError('CONFIG', c.GAS_URL ? 'Alamat server di js/config.js salah. Harus diawali https://script.google.com/ dan berakhiran /exec.' : 'Alamat server belum diisi di js/config.js.');
     const ctrl = new AbortController(), batas = setTimeout(() => ctrl.abort(), 45000);
     let res;
     try {
