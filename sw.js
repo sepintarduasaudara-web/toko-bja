@@ -2,7 +2,7 @@
    Data toko TIDAK pernah disimpan di sini: permintaan ke server Apps Script selalu lewat jaringan.
    Naikkan VERSI bersama angka ?v= di index.html setiap kali tampilan berubah. */
 'use strict';
-const VERSI = 14, SIMPANAN = 'bja-' + VERSI, HURUF = 'bja-huruf', RUMAH = './';
+const VERSI = 15, SIMPANAN = 'bja-' + VERSI, HURUF = 'bja-huruf', RUMAH = './';
 const IKON = ['manifest.json', 'ikon/ikon-192.png', 'ikon/ikon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {

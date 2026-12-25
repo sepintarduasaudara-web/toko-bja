@@ -34,6 +34,7 @@ const HAL = {
   cvgrafik: { ikon: 'monitoring', nama: 'Grafik Pendapatan', pendek: 'Grafik', cv: 1 },
   cvprofil: { ikon: 'store', nama: 'Profil CV', pendek: 'Profil', cv: 1 },
   pengaturan: { ikon: 'tune', nama: 'Pengaturan', isi: 'Channel, tarif, dan pengguna' },
+  migrasi: { ikon: 'database', nama: 'Backup & Migrasi', isi: 'Salinan data dan Supabase' },
   pindah: { ikon: 'swap_horiz', nama: 'Pindah Saldo', warna: 'atm', isi: 'Antar akun dan kas' },
   keluar: { ikon: 'payments', nama: 'Pengeluaran', isi: 'Listrik, servis, dan lainnya' },
   produk: { ikon: 'inventory_2', nama: 'Produk', warna: 'toko', isi: 'Nama, harga, foto, dan Qty' },
@@ -42,7 +43,7 @@ const HAL = {
   profil: { ikon: 'person', nama: 'Profil', bebas: 1 },
   pin: { ikon: 'key', nama: 'Ganti PIN', bebas: 1 }
 };
-const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'filemasuk', 'riwayat', 'tutup', 'laporan', 'pengaturan'], MENU_CV = ['cv', 'cvsiplah', 'cvdokumen', 'cvsekolah', 'cvgrafik', 'cvprofil'];
+const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'filemasuk', 'riwayat', 'tutup', 'laporan', 'pengaturan', 'migrasi'], MENU_CV = ['cv', 'cvsiplah', 'cvdokumen', 'cvsekolah', 'cvgrafik', 'cvprofil'];
 const ruangCv = () => !!(HAL[location.hash.slice(2)] || {}).cv;
 const labelHal = id => HAL[id].nama;
 const boleh = id => !!HAL[id] && (!!HAL[id].bebas || B.menu.some(m => m.id === (HAL[id].cv ? 'cv' : id)));
@@ -185,7 +186,7 @@ const Halaman = {
   profil() {
     let di = 'otomatis'; try { di = localStorage.bja_tema || di; } catch (e) { }
     const isi = `<section class="${KARTU} p-gmd flex items-center justify-between gap-gmd"><div class="flex items-center gap-gmd min-w-0">${foto(B.me.nama, 'w-12 h-12')}<div class="min-w-0"><p class="font-headline text-title-md">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant break-words">${esc(B.me.email)}</p></div></div>${lencana(B.me.peran, 'ungu')}</section>${lebar() ? '' : tombolPasang('tombol', ik('download') + 'Pasang Aplikasi di HP ini')}
-<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk', 'stok'] : ['filemasuk', 'atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'stok', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>${lebar() || !boleh('cv') ? '' : `
+<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk', 'stok'] : ['filemasuk', 'atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'stok', 'pengaturan', 'migrasi']).filter(boleh).map(barisMenu).join('')}</div></section>${lebar() || !boleh('cv') ? '' : `
 <section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Usaha lain</h2><a href="#/cv" class="${KARTU} p-gmd flex items-center justify-between gap-gsm"><span class="flex items-center gap-gsm min-w-0"><span class="w-10 h-10 rounded-md ${LENCANA.ungu} flex items-center justify-center shrink-0">${ms('school', 'text-title-lg')}</span><span class="min-w-0"><span class="block font-headline text-label-lg text-on-surface">Buka Akun CV</span><span class="block font-body text-label-sm text-on-surface-variant">Penjualan ke sekolah, menunya terpisah</span></span></span>${ms('chevron_right', 'text-title-lg text-on-surface-variant')}</a></section>`}
 <section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Tampilan</h2>${pilAksi('tema', [['otomatis', 'Otomatis'], ['terang', 'Terang'], ['gelap', 'Gelap']], di)}</section>
 <!--printer-->

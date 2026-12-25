@@ -176,3 +176,4 @@ dialog.pratinjau-dok{width:min(960px,calc(100% - 24px));height:calc(100dvh - 24p
 :root{--aman:env(safe-area-inset-top,0px)}.halaman>header{position:relative;z-index:31;border-top:var(--aman) solid transparent;background-origin:border-box}.kaki{padding-bottom:env(safe-area-inset-bottom,0px)}.masuk{border-top:var(--aman) solid #070D30}
 .pasang-app[hidden]{display:none!important}.langkah-pasang{margin:0;padding-left:22px;list-style:decimal;display:flex;flex-direction:column;gap:8px}
 @media(min-width:1024px){.sisi{padding-top:calc(16px + var(--aman))}}@media(max-width:1023px){body::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--aman);background:#0E1C55;z-index:30}}
+.kartu-db .tombol,.kartu-db .tombol *{color:var(--on-surface)}
