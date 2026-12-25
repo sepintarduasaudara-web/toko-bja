@@ -18,7 +18,7 @@ function golongan(a) {
 /* ---------- Struk setelah simpan ---------- */
 function dialogStruk(s, judul = 'Transaksi tersimpan') {
   dialogStruk.isi = s;
-  dialog(`<h2>${esc(judul)}</h2>${Cetak.html(s)}<button class="utama" data-aksi="cetak">${ik('print')}Cetak Struk 58mm</button><button class="tombol" data-aksi="tutupdialog">Selesai</button>`);
+  dialog(`<h2>${esc(judul)}</h2>${Cetak.html(s)}<button class="utama" data-aksi="cetak">${ik('print')}Cetak Struk ${Cetak.kertas}mm</button>${['rawbt', 'bluetooth'].includes(Cetak.mode) ? '<button class="tombol" data-aksi="cetakbiasa">Cetak lewat dialog browser</button>' : ''}<button class="tombol" data-aksi="tutupdialog">Selesai</button>`);
 }
 async function tersimpan(r, cetak) {
   if (r.tunda) return;
@@ -27,8 +27,9 @@ async function tersimpan(r, cetak) {
   if (cetak && Cetak.mode !== 'tanpa') try { await Cetak.jalan(r.struk); } catch (e) { toast('Tersimpan, tetapi struk belum tercetak: ' + e.message, true); }
 }
 Aksi.cetak = () => Cetak.jalan(dialogStruk.isi);
+Aksi.cetakbiasa = () => Cetak.jalan(dialogStruk.isi, 'browser');
 Aksi.cetakulang = async b => { const s = await API.panggil('struk.ambil', { t: b.dataset.t, id: b.dataset.id }); tutupForm(b); dialogStruk(s, 'Cetak ulang struk'); };
-const duaTombol = (kelas, teks, ket = '') => `<p class="salah" role="alert"></p><button class="utama ${kelas}">${teks}</button><button data-cetak class="w-full min-h-[48px] px-gmd rounded-md border border-outline-variant bg-isian text-on-surface font-headline text-label-lg flex items-center justify-center gap-gsm hover:bg-surface-container">${ms('print', 'text-title-lg')}<span>Simpan &amp; Cetak Struk 58mm</span></button>${ket}`;
+const duaTombol = (kelas, teks, ket = '') => `<p class="salah" role="alert"></p><button class="utama ${kelas}">${teks}</button><button data-cetak class="w-full min-h-[48px] px-gmd rounded-md border border-outline-variant bg-isian text-on-surface font-headline text-label-lg flex items-center justify-center gap-gsm hover:bg-surface-container">${ms('print', 'text-title-lg')}<span>Simpan &amp; Cetak Struk ${Cetak.kertas}mm</span></button>${ket}`;
 
 /* ---------- Transaksi ATM ---------- */
 const atmBaru = (l = {}) => ({ id: uid(), jenis: l.jenis || 'tarik', channel: l.channel || '', nominal: 0, admin: 0, ubahAdmin: false, cara: 'tunai', biaya: 0, tujuan: '', nama: '', ket: '', tanggal: B.hariIni, lain: l.lain });
@@ -137,7 +138,7 @@ Form.pindah = async () => {
 };
 
 /* ---------- Riwayat dan pembatalan ---------- */
-const STATUS = { aktif: ['Selesai', 'hijau'], 'diajukan batal': ['Menunggu Batal', 'oranye'], batal: ['Dibatalkan', 'merah'] };
+const STATUS = { aktif: ['Selesai', 'hijau'], 'diajukan batal': ['Menunggu Batal', 'oranye'], batal: ['Dibatalkan', 'merah'], menunggu: ['Menunggu Pemilik', 'oranye'], ditolak: ['Ditolak', 'merah'] };
 const UNIT = { ATM: ['ATM Mini', 'biru', 'atm'], Toko: ['Kasir Toko', 'toko', 'storefront'], Pindah: ['Pindah Saldo', 'netral', 'swap_horiz'], Pengeluaran: ['Pengeluaran', 'netral', 'payments'] };
 const ikonTrx = x => x.t === 'bayar' ? 'print' : x.t === 'stok' ? 'inventory_2' : UNIT[x.unit][2];
 const status = x => lencana(...STATUS[x.status]);
@@ -186,7 +187,7 @@ const TOMBOL_KECIL = 'w-full min-h-[44px] px-gmd rounded-md font-headline text-l
 function aksiTrx(x) {
   const id = x.batal && esc(x.batal.id);
   return `${milik() && menungguBatal(x) ? `<button type="button" data-aksi="putusbatal" data-id="${id}" data-setuju="1" class="w-full min-h-[56px] px-gmd rounded-md bg-error text-on-error font-headline text-label-lg flex items-center justify-center gap-gsm hover:opacity-95">${ms('check_circle', 'text-title-lg')}<span>Setujui Pembatalan</span></button><button type="button" data-aksi="putusbatal" data-id="${id}" class="${TOMBOL_KECIL} border border-outline-variant text-on-surface hover:bg-surface-container">Tolak (Transaksi Tetap Sah)</button>` : tombolBatal(x.t, x)}
-${/^https:\/\//.test(x.bukti || '') ? `<a class="${TOMBOL_KECIL} border border-outline-variant text-on-surface" href="${esc(x.bukti)}" target="_blank" rel="noopener">${ms('image', 'text-title-md')}Lihat Bukti Transfer</a>` : ''}${!x.lama && ['atm', 'jual', 'bayar'].includes(x.t) ? `<button type="button" data-aksi="cetakulang" data-t="${x.t}" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} bg-surface-container text-on-surface hover:opacity-90">${ms('receipt', 'text-title-md')}<span>Cetak Ulang Struk 58mm</span></button>` : ''}`;
+${/^https:\/\//.test(x.bukti || '') ? `<a class="${TOMBOL_KECIL} border border-outline-variant text-on-surface" href="${esc(x.bukti)}" target="_blank" rel="noopener">${ms('image', 'text-title-md')}Lihat Bukti Transfer</a>` : ''}${x.t === 'keluar' && x.adaBukti ? `<button type="button" data-aksi="lihatbukti" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} border border-outline-variant text-on-surface">${ms('image', 'text-title-md')}Lihat Foto Bukti</button>` : ''}${x.t === 'keluar' && x.status === 'menunggu' && milik() ? `<button type="button" data-aksi="tinjaukeluar" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} bg-surface-container text-on-surface">${ms('task_alt', 'text-title-md')}Tinjau Pengeluaran</button>` : ''}${!x.lama && ['atm', 'jual', 'bayar'].includes(x.t) ? `<button type="button" data-aksi="cetakulang" data-t="${x.t}" data-id="${esc(x.id)}" class="${TOMBOL_KECIL} bg-surface-container text-on-surface hover:opacity-90">${ms('receipt', 'text-title-md')}<span>Cetak Ulang Struk ${Cetak.kertas}mm</span></button>` : ''}`;
 }
 Halaman.riwayat = async () => {
   const s = st('riw', riwayatAwal()), [dari, sampai] = rentangRiwayat(s), desk = lebar();
@@ -251,7 +252,7 @@ Halaman.pengaturan = async () => {
   aturKini = { akun, produk, orang, tarif }; daftarKini = produk.slice().sort((a, b) => a.nama.localeCompare(b.nama));
   const t = await Atur[s.tab](), tambah = { akun: 'Tambah Baru', produk: 'Tambah Baru', pengguna: 'Tambah Baru', tarif: 'Tambah Baru', target: 'Catat Pengeluaran' }[s.tab];
   const tombol = tambah ? `<button type="button" data-aksi="tambahatur" class="min-h-[44px] px-gmd rounded-md bg-primary text-on-primary font-headline text-label-md inline-flex items-center gap-gxs shrink-0 hover:opacity-95">${ms('add', 'text-title-md')}<span>${tambah}</span></button>` : '';
-  const tab = pil('atur.tab', [['akun', `Channel ATM (${akun.length})`], ['produk', `Produk & Stok (${produk.length})`], ['target', 'Target & Pengeluaran'], ['pengguna', `Pengguna & PIN (${orang.length})`], ['tarif', 'Tarif Admin'], ['toko', 'Identitas Toko'], ['lama', 'Data Lama']], s.tab, desk ? 'gap-gsm' : '');
+  const tab = pil('atur.tab', [['akun', `Channel ATM (${akun.length})`], ['produk', `Produk & Stok (${produk.length})`], ['target', 'Target & Pengeluaran'], ['pengguna', `Pengguna & PIN (${orang.length})`], ['tarif', 'Tarif Admin'], ['toko', 'Identitas Toko'], ['struk', 'Cetak Struk'], ['lama', 'Data Lama']], s.tab, desk ? 'gap-gsm' : '');
   if (!desk) return hp({ kepala: judulHp('Pengaturan', '', tombol), atas: '', isi: tab + t.isi });
   const e = t.editor ? Editor[t.editor](St.atur[t.editor]) : t; if (e.siap) setTimeout(() => e.siap($('.kanan')));
   return meja({ cari: ['atur.q', 'Cari channel ATM, produk ATK, atau pengguna...'], isi: `<div class="flex flex-col gap-gmd">${judulMeja('Pengaturan Toko & Channel', 'Kelola daftar channel ATM, harga & stok produk toko, target harian, serta hak akses kasir.', tombol)}${tab}</div>${t.isi}`, formKanan: e.form, jarak: 'gap-gmd', kanan: t.editor || t.kanan ? e.isi || t.kanan : '', bawah: e.form ? `<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${SIMPAN()}${e.bawah || ''}</div>` : '' });
@@ -314,8 +315,19 @@ Atur.pengguna = async () => {
 };
 Editor.orang = id => { const x = aturKini.orang.find(y => y.id === id); return { form: 'orang', isi: `${judulEditor('EDITOR PENGGUNA', x ? x.nama : 'Pengguna Baru')}<div class="panel-form">${formOrang(x)}</div>` }; };
 
-/* ---------- Printer: disimpan per perangkat, diatur di Profil ---------- */
+/* ---------- Printer: cara cetak disimpan per perangkat; logo dan lebar kertas berlaku untuk semua ---------- */
+const strukContoh = () => ({ toko: { nama: B.toko.nama, alamat: strukContoh.alamat || '', telepon: strukContoh.telepon || '', kaki: strukContoh.kaki || '' }, nomor: 'CONTOH-001', waktu: B.hariIni + ' 09:30', kasir: B.me.nama, judul: 'CONTOH STRUK', baris: [['Foto copy A4'], ['  10 x Rp500', 'Rp5.000'], ['Pulpen hitam'], ['  2 x Rp3.000', 'Rp6.000']], total: ['TOTAL', 'Rp11.000'], sesudah: [['Tunai', 'Rp20.000'], ['Kembali', 'Rp9.000']] });
+const KET_CETAK = { browser: 'Struk dicetak lewat printer yang sudah terpasang di komputer atau HP ini.', rawbt: 'Untuk Android. Pasang aplikasi RawBT dari Play Store, lalu pilih printernya di sana. Pakai ini bila printer tidak muncul di pilihan Bluetooth.', bluetooth: 'Untuk Chrome atau Edge di Android dan komputer. Nyalakan printer, lalu tekan Cari Printer Terdekat.', tanpa: 'Struk hanya tampil di layar. Tombol cetak memakai dialog browser.' };
+const bagianPrinter = () => `<section class="${KARTU} ${lebar() ? 'p-glg' : 'p-gmd'} flex flex-col gap-gmd"><div><h3 class="font-headline text-title-md text-on-surface">Printer di Perangkat Ini</h3><p class="font-body text-label-md text-on-surface-variant">Diatur sendiri-sendiri di tiap HP atau komputer kasir.</p></div>${pilAksi('modecetak', Cetak.MODE, Cetak.mode)}<p class="redup">${KET_CETAK[Cetak.mode]}</p>
+${Cetak.mode === 'bluetooth' ? `<div class="rounded-md bg-isian p-gmd flex items-center justify-between gap-gsm"><span class="min-w-0"><span class="block font-body text-label-md text-on-surface-variant">Printer</span><span class="block font-headline text-title-md break-words">${esc(Cetak.namaPrinter || 'Belum dipilih')}</span></span>${Cetak.kanal ? lencana('Tersambung', 'hijau') : lencana('Belum tersambung', 'netral')}</div><button type="button" class="tombol" data-aksi="sambung">${ms('search', 'text-title-md')}Cari Printer Terdekat</button>` : ''}<button type="button" class="tombol" data-aksi="tescetak">${ms('print', 'text-title-md')}Tes Cetak</button></section>`;
+Atur.struk = async () => {
+  const a = await Data.ambil('atur.ambil'); Object.assign(strukContoh, { alamat: a.ALAMAT_TOKO, telepon: a.TELEPON_TOKO, kaki: a.KAKI_STRUK });
+  return { isi: `<section class="${lebar() ? 'grid grid-cols-2 gap-gmd items-start' : 'flex flex-col gap-gmd'}"><div class="flex flex-col gap-gmd">${bagianPrinter()}<form data-form="aturstruk" class="${KARTU} ${lebar() ? 'p-glg' : 'p-gmd'} flex flex-col gap-gmd"><div><h3 class="font-headline text-title-md text-on-surface">Logo dan Kertas</h3><p class="font-body text-label-md text-on-surface-variant">Berlaku untuk semua kasir. Logo dicetak hitam putih, jadi pilih gambar yang tegas dan berlatar putih.</p></div>${kotakGambar('LOGO_STRUK', 'logo', a.LOGO_STRUK, a.LOGO_STRUK ? 'Ganti Logo' : 'Unggah Logo')}<label class="isian flex flex-col gap-gxs"><span class="${LBL}">Lebar Kertas</span><select name="KERTAS_STRUK">${opsi([['58', '58 mm (printer kecil)'], ['80', '80 mm (printer besar)']], String(a.KERTAS_STRUK || '58'))}</select></label><p class="salah" role="alert"></p><button class="utama">${ms('save', 'text-title-lg')}Simpan Pengaturan Struk</button></form></div>
+<div class="flex flex-col gap-gsm"><h3 class="font-headline text-title-md text-on-surface">Contoh Struk ${Cetak.kertas} mm</h3>${Cetak.html(strukContoh())}<p class="font-body text-label-sm text-on-surface-variant">Nama, alamat, telepon, dan teks bawah diubah di tab Identitas Toko.</p></div></section>` };
+};
+Form.aturstruk = d => simpanAtur({ KERTAS_STRUK: d.KERTAS_STRUK, ...(d.LOGO_STRUK ? { LOGO_STRUK: d.LOGO_STRUK === 'hapus' ? '' : d.LOGO_STRUK } : {}) }, 'Pengaturan struk tersimpan');
 const profilLama = Halaman.profil;
-Halaman.profil = () => profilLama().replace('<!--printer-->', `<section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Cetak struk di perangkat ini</h2>${pilAksi('modecetak', Cetak.MODE, Cetak.mode)}${Cetak.mode === 'bluetooth' ? `<button class="tombol" data-aksi="sambung">${ik('print')}${Cetak.kanal ? 'Printer tersambung' : 'Sambungkan printer'}</button>` : ''}${Cetak.mode === 'rawbt' ? '<p class="redup">Pasang aplikasi RawBT di Android dan pilih printernya di sana.</p>' : ''}</section>`);
+Halaman.profil = () => profilLama().replace('<!--printer-->', bagianPrinter);
 Aksi.modecetak = b => { localStorage.bja_cetak = b.dataset.v; tampil(true); };
-Aksi.sambung = async () => { const n = await Cetak.sambung(); toast('Tersambung ke ' + n); tampil(true); };
+Aksi.sambung = async () => { const n = await Cetak.sambung(true); toast('Tersambung ke ' + n); tampil(true); };
+Aksi.tescetak = async () => { await Cetak.jalan(strukContoh()); if (Cetak.mode === 'bluetooth') { toast('Contoh struk terkirim ke printer'); tampil(true); } };

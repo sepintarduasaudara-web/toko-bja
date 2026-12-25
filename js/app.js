@@ -25,6 +25,7 @@ const HAL = {
   riwayat: { ikon: 'receipt_long', nama: 'Riwayat', isi: 'Daftar transaksi' },
   tutup: { ikon: 'point_of_sale', nama: 'Tutup Kasir', isi: 'Hitung uang laci dan selisih' },
   laporan: { ikon: 'monitoring', nama: 'Laporan Laba', isi: 'Grafik, Excel, dan PDF' },
+  cv: { ikon: 'school', nama: 'Akun CV', isi: 'Transaksi manual, SIPLAH, dan grafik' },
   pengaturan: { ikon: 'tune', nama: 'Pengaturan', isi: 'Channel, tarif, dan pengguna' },
   pindah: { ikon: 'swap_horiz', nama: 'Pindah Saldo', warna: 'atm', isi: 'Antar akun dan kas' },
   keluar: { ikon: 'payments', nama: 'Pengeluaran', isi: 'Listrik, servis, dan lainnya' },
@@ -33,7 +34,7 @@ const HAL = {
   profil: { ikon: 'person', nama: 'Profil', bebas: 1 },
   pin: { ikon: 'key', nama: 'Ganti PIN', bebas: 1 }
 };
-const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'pengaturan'];
+const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'cv', 'pengaturan'];
 const labelHal = id => HAL[id].nama;
 const boleh = id => !!HAL[id] && (!!HAL[id].bebas || B.menu.some(m => m.id === id));
 
@@ -156,7 +157,7 @@ const Halaman = {
   profil() {
     let di = 'otomatis'; try { di = localStorage.bja_tema || di; } catch (e) { }
     const isi = `<section class="${KARTU} p-gmd flex items-center justify-between gap-gmd"><div class="flex items-center gap-gmd min-w-0">${foto(B.me.nama, 'w-12 h-12')}<div class="min-w-0"><p class="font-headline text-title-md">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant break-words">${esc(B.me.email)}</p></div></div>${lencana(B.me.peran, 'ungu')}</section>
-<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>
+<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'cv', 'produk', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>
 <section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Tampilan</h2>${pilAksi('tema', [['otomatis', 'Otomatis'], ['terang', 'Terang'], ['gelap', 'Gelap']], di)}</section>
 <!--printer-->
 <section class="flex ${lebar() ? 'flex-wrap' : 'flex-col'} gap-gsm"><a href="#/pin" class="tombol">${ik('key')}Ganti PIN</a>${milik() ? `<button class="tombol" data-aksi="segarkan">${ik('sync')}Segarkan data dari ${namaDb()}</button>` : ''}<button class="tombol merah" data-aksi="keluar">${ik('out')}Keluar</button></section>`;

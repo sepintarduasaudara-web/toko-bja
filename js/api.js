@@ -1,6 +1,6 @@
 /* TOKO BJA - Sambungan ke server dan simpanan data di perangkat */
 'use strict';
-const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data']); // hanya aksi baca yang boleh diulang otomatis
+const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data', 'foto.ambil', 'stok.riwayat', 'keluar.list', 'berkas.lihat', 'cv.list']); // hanya aksi baca yang boleh diulang otomatis
 class ApiError extends Error { constructor(kode, pesan) { super(pesan); this.kode = kode; } }
 const jeda = ms => new Promise(ok => setTimeout(ok, ms));
 
