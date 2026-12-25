@@ -70,15 +70,18 @@ const tombolBel = () => `<button type="button" data-aksi="lonceng" aria-label="P
 const kotakCari = (kunci, contoh) => { const [h, k] = kunci.split('.'); return `<label class="flex-1 max-w-md block"><span class="sr">Cari</span><div class="relative flex items-center">${ms('search', 'absolute left-3.5 text-on-surface-variant text-title-lg')}<input type="search" data-isi="${kunci}" value="${esc(st(h, {})[k] || '')}" placeholder="${esc(contoh)}" autocomplete="off" class="w-full ${lebar() ? 'min-h-[44px]' : 'min-h-[48px]'} pl-11 pr-gmd rounded-full bg-kartu border border-outline-variant text-body-md text-on-surface"></div></label>`; };
 
 /* ---------- Susunan layar: komputer (kepala, isi, panel kanan) dan HP (kepala, isi, kaki) ---------- */
-const kepalaMeja = (kunci = 'cari.q', contoh = 'Cari produk ATK, no nota, atau no tujuan...') => `<header class="flex items-center justify-between gap-gmd">${kunci ? kotakCari(kunci, contoh) : '<span></span>'}
+/* Keluar selalu di pojok kanan atas, di semua halaman */
+const tombolKeluar = (kelas = 'bg-kartu border border-outline-variant text-on-surface') => `<button type="button" data-aksi="keluar" aria-label="Keluar dari akun" title="Keluar" class="tombol-keluar ${lebar() ? 'inline-flex items-center justify-center gap-gxs min-h-[44px] px-gmd rounded-full shrink-0 font-headline text-label-lg' : TOMBOL_BULAT} ${kelas}">${ms('logout', 'text-title-lg')}${lebar() ? '<span>Keluar</span>' : ''}</button>`;
+const kepalaMeja = (kunci = 'cari.q', contoh = 'Cari produk ATK, no nota, atau no tujuan...') => `<header class="flex items-center justify-between gap-gmd">${kunci ? kotakCari(kunci, contoh) : `<p class="font-headline text-title-md">${esc(B.toko.nama)} <span class="font-body text-label-md text-on-surface-variant">${esc(tglFmt(B.hariIni, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span></p>`}
 <div class="flex items-center gap-gmd shrink-0"><div class="flex items-center gap-gxs px-gsm py-gxs rounded-full bg-primary-container text-on-primary-container font-body text-label-md">${ms('verified_user', 'text-title-md')}<span>${esc(B.me.peran)}</span></div>${tombolBel()}
-<a href="#/profil" class="flex items-center gap-gsm">${foto(B.me.nama)}<div class="leading-tight"><p class="font-headline text-label-lg text-on-surface">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">${shift()} • ${esc(tglPendek(B.hariIni))}</p></div></a></div></header>`;
+<a href="#/profil" class="flex items-center gap-gsm">${foto(B.me.nama)}<div class="leading-tight"><p class="font-headline text-label-lg text-on-surface">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">${shift()} • ${esc(tglPendek(B.hariIni))}</p></div></a>${tombolKeluar()}</div></header>`;
 const tundaHtml = () => ruangCv() ? '' : Tunda.html(); // transaksi ATM dan Toko yang tertunda tidak tampil di Akun CV
-const meja = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="meja${o.kanan ? '' : ' satu'}"><main>${o.kepala ?? kepalaMeja(...(o.cari || []))}${tundaHtml()}${o.isi}</main>${o.kanan ? `<${o.formKanan ? `form data-form="${o.formKanan}"` : 'aside'} class="kanan"><div class="flex flex-col ${o.jarak || 'gap-gmd'}">${o.kanan}</div>${o.bawah ? `<div class="bawah-kanan">${o.bawah}</div>` : ''}</${o.formKanan ? 'form' : 'aside'}>` : ''}</${o.form ? 'form' : 'div'}>`;
-const hp = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="halaman flex flex-col ${o.kaki ? 'pb-40' : 'pb-24'}">${o.kepala}<main class="px-page-margin ${o.atas ?? 'pt-gmd'} flex flex-col gap-gmd">${tundaHtml()}${o.isi}</main>${o.kaki ? `<footer class="kaki"><div class="${o.kakiKelas || 'p-gmd'} flex flex-col gap-gsm">${o.kaki}</div></footer>` : ''}</${o.form ? 'form' : 'div'}>`;
+const meja = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="meja${o.kanan ? '' : ' satu'}"><div class="kepala-atas">${o.kepala ?? kepalaMeja(...(o.cari || []))}</div><main>${tundaHtml()}${o.isi}</main>${o.kanan ? `<${o.formKanan ? `form data-form="${o.formKanan}"` : 'aside'} class="kanan"><div class="flex flex-col ${o.jarak || 'gap-gmd'}">${o.kanan}</div>${o.bawah ? `<div class="bawah-kanan">${o.bawah}</div>` : ''}</${o.formKanan ? 'form' : 'aside'}>` : ''}</${o.form ? 'form' : 'div'}>`;
+const hp = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="halaman flex flex-col ${o.kaki ? 'pb-40' : 'pb-24'}">${o.kepala}<main class="px-page-margin ${o.atas || 'pt-gmd'} flex flex-col gap-gmd">${tundaHtml()}${o.isi}</main>${o.kaki ? `<footer class="kaki"><div class="${o.kakiKelas || 'p-gmd'} flex flex-col gap-gsm">${o.kaki}</div></footer>` : ''}</${o.form ? 'form' : 'div'}>`;
 const WARNA_HP = { atm: ['bg-secondary text-on-secondary', 'bg-atm-accent text-on-surface'], toko: ['bg-tertiary text-on-tertiary', 'bg-toko-accent text-on-surface'], umum: ['bg-primary text-on-primary', 'bg-surface-container-lowest/20 text-on-primary'] };
-const kepalaHp = (judul, ket = '', warna = 'umum') => `<header class="${WARNA_HP[warna][0]} px-page-margin py-gmd flex items-center justify-between gap-gsm"><div class="flex items-center gap-gsm min-w-0"><a href="#/beranda" aria-label="Kembali ke Beranda" class="${TOMBOL_BULAT} ${WARNA_HP[warna][1]}">${ms('arrow_back', 'text-title-lg')}</a><div class="min-w-0"><h1 class="font-headline text-title-lg">${esc(judul)}</h1>${ket ? `<p class="font-body text-label-sm opacity-90 tabular-nums">${esc(ket)}</p>` : ''}</div></div>${tombolTema(warna === 'umum' ? 'bg-surface-container-lowest/20 text-on-primary' : 'bg-surface-container-lowest text-on-surface')}</header>`;
-const judulHp = (judul, ket = '', kanan = '') => `<header class="px-page-margin pt-gmd pb-gsm flex items-center justify-between gap-gsm"><div class="min-w-0"><h1 class="font-headline text-headline-lg-mobile text-on-surface">${esc(judul)}</h1>${ket}</div><div class="flex items-center gap-gxs shrink-0">${tombolTema()}${kanan}</div></header>`;
+const KACA = 'kaca';
+const kepalaHp = (judul, ket = '', warna = 'umum') => `<header class="${WARNA_HP[warna][0]} px-page-margin py-gmd flex items-center justify-between gap-gsm"><div class="flex items-center gap-gsm min-w-0"><a href="#/beranda" aria-label="Kembali ke Beranda" class="${TOMBOL_BULAT} ${WARNA_HP[warna][1]}">${ms('arrow_back', 'text-title-lg')}</a><div class="min-w-0"><h1 class="font-headline text-title-lg">${esc(judul)}</h1>${ket ? `<p class="font-body text-label-sm opacity-90 tabular-nums">${esc(ket)}</p>` : ''}</div></div><div class="flex items-center gap-gxs shrink-0">${tombolTema(KACA)}${tombolKeluar(KACA)}</div></header>`;
+const judulHp = (judul, ket = '', kanan = '') => `<header class="kepala-atas px-page-margin py-gmd flex items-center justify-between gap-gsm"><div class="min-w-0"><h1 class="font-headline ${kanan ? 'text-headline-sm' : 'text-headline-lg-mobile'} text-on-surface">${esc(judul)}</h1>${ket}</div><div class="flex items-center gap-gxs shrink-0">${kanan || tombolTema()}${tombolKeluar()}</div></header>`;
 const judulMeja = (judul, ket, kanan = '') => `<div class="flex flex-wrap items-end justify-between gap-gmd"><div class="flex-1 min-w-0"><h1 class="font-headline text-headline-md text-on-surface">${esc(judul)}</h1>${ket ? `<p class="font-body text-body-md text-on-surface-variant mt-gxs">${esc(ket)}</p>` : ''}</div>${kanan ? `<div class="flex items-center gap-gsm">${kanan}</div>` : ''}</div>`;
 const spanduk = (warna, ikon, judul, ket, kanan) => `<section class="rounded-lg ${warna === 'atm' ? 'bg-secondary text-on-secondary' : 'bg-tertiary text-on-tertiary'} p-glg flex items-center justify-between gap-gmd"><div class="flex items-center gap-gmd"><div class="w-14 h-14 rounded-lg ${warna === 'atm' ? 'bg-atm-accent' : 'bg-toko-accent'} text-on-surface flex items-center justify-center shrink-0">${ms(ikon, 'text-[36px]')}</div><div><h1 class="font-headline text-headline-md">${esc(judul)}</h1><p class="font-body text-body-md opacity-90">${esc(ket)}</p></div></div>${kanan}</section>`;
 /* Halaman tanpa rancangan khusus memakai susunan yang sama */
@@ -93,16 +96,16 @@ function keluar(pesan) {
 const kotakPin = (nama, label, auto) => `<div class="flex flex-col gap-gxs"><span class="${LBL}">${label}</span><div class="pin-kotak grid grid-cols-6 gap-gxs" data-pin>${[1, 2, 3, 4, 5, 6].map(i => `<input type="password" inputmode="numeric" maxlength="1" placeholder=" " autocomplete="${i === 1 ? auto : 'off'}" aria-label="${label}, angka ${i}" class="min-h-[52px] text-center rounded-md bg-isian border border-outline-variant tabular-nums text-on-surface">`).join('')}<input type="hidden" name="${nama}"></div></div>`;
 const merek = (uk = 'w-10 h-10') => `<div class="${uk} rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">${ms('store', 'text-headline-sm', 1)}</div>`;
 function layarMasuk() {
-  document.title = 'Masuk | Toko BJA';
-  $('#app').innerHTML = `<main class="min-h-[100dvh] px-page-margin py-gxl flex flex-col justify-between gap-glg max-w-md mx-auto">
-<header class="flex items-center justify-between"><div class="flex items-center gap-gsm">${merek('w-11 h-11')}<div><p class="font-headline text-title-lg text-on-surface leading-none">Toko BJA</p><p class="font-body text-label-sm text-on-surface-variant">ATM Mini &amp; Toko</p></div></div>${tombolTema()}</header>
-<section aria-label="Masuk akun Toko BJA" class="rounded-xl bg-kartu border border-outline-variant p-glg shadow-sm flex flex-col gap-glg">
-<div class="flex flex-col gap-gxs"><h1 class="font-headline text-headline-lg-mobile text-on-surface">Masuk Kasir &amp; Pemilik</h1><p class="font-body text-body-md text-on-surface-variant">Gunakan email terdaftar dan PIN 6 digit. Sesi aktif 12 jam.</p></div>
+  document.title = 'Masuk | Toko BJA';  scrollTo(0, 0);
+  $('#app').innerHTML = `<main class="masuk"><div class="masuk-latar" aria-hidden="true"></div>
+<header class="masuk-atas"><div class="flex items-center gap-gsm">${merek('w-11 h-11')}<div><p class="font-headline text-title-lg leading-none">Toko BJA</p><p class="font-body text-label-sm masuk-redup">ATM Mini &amp; Toko</p></div></div>${tombolTema(KACA)}</header>
+<section class="masuk-kiri"><div class="masuk-judul"><p>Satu aplikasi untuk dua usaha</p><h2>ATM Mini, Foto Copy, ATK, dan Percetakan</h2></div>${panggung()}</section>
+<section aria-label="Masuk akun Toko BJA" class="masuk-kartu"><div class="flex flex-col gap-gxs"><h1 class="font-headline text-headline-lg-mobile text-on-surface">Masuk Kasir &amp; Pemilik</h1><p class="font-body text-body-md text-on-surface-variant">Gunakan email terdaftar dan PIN 6 digit.</p></div>
 ${pesanMasuk ? `<p class="catatan">${esc(pesanMasuk)}</p>` : ''}
-<form data-form="masuk" class="flex flex-col gap-gmd"><label class="flex flex-col gap-gxs"><span class="${LBL}">Email Pengguna</span><div class="relative flex items-center">${ms('mail', 'absolute left-3.5 text-on-surface-variant text-title-lg')}<input id="email" name="email" type="email" placeholder="nama@tokobja.id" inputmode="email" autocomplete="username" required class="w-full min-h-[48px] pl-11 pr-gmd rounded-md bg-isian border border-outline-variant font-body text-body-md text-on-surface"></div></label>
+<form data-form="masuk" class="flex flex-col gap-gmd"><label class="flex flex-col gap-gxs"><span class="${LBL}">Email Pengguna</span><div class="relative flex items-center">${ms('mail', 'absolute left-3.5 text-on-surface-variant text-title-lg')}<input id="email" name="email" type="email" placeholder="nama@tokobja.id" inputmode="email" autocomplete="username" required class="w-full min-h-[52px] pl-11 pr-gmd rounded-md bg-isian border border-outline-variant font-body text-body-md text-on-surface"></div></label>
 <div class="flex flex-col gap-gxs">${kotakPin('pin', 'PIN 6 Digit', 'current-password')}<span class="font-body text-label-sm text-on-surface-variant">5 kali salah PIN mengunci akun selama 15 menit.</span></div>
 <p class="salah" role="alert"></p><button class="utama">Masuk ke Toko BJA</button></form></section>
-<footer class="text-center flex flex-col gap-gxs"><p class="font-body text-label-sm text-on-surface-variant">PIN pelanggan &amp; OTP tidak pernah diminta atau disimpan.</p></footer></main>`;
+<footer class="masuk-kaki font-body text-label-sm masuk-redup">PIN pelanggan &amp; OTP tidak pernah diminta atau disimpan.</footer></main>`;
 }
 /* Kotak PIN: pindah otomatis, bisa ditempel, dan bisa dihapus mundur */
 document.addEventListener('input', e => {
@@ -185,14 +188,14 @@ const Halaman = {
 <section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Usaha lain</h2><a href="#/cv" class="${KARTU} p-gmd flex items-center justify-between gap-gsm"><span class="flex items-center gap-gsm min-w-0"><span class="w-10 h-10 rounded-md ${LENCANA.ungu} flex items-center justify-center shrink-0">${ms('school', 'text-title-lg')}</span><span class="min-w-0"><span class="block font-headline text-label-lg text-on-surface">Buka Akun CV</span><span class="block font-body text-label-sm text-on-surface-variant">Penjualan ke sekolah, menunya terpisah</span></span></span>${ms('chevron_right', 'text-title-lg text-on-surface-variant')}</a></section>`}
 <section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Tampilan</h2>${pilAksi('tema', [['otomatis', 'Otomatis'], ['terang', 'Terang'], ['gelap', 'Gelap']], di)}</section>
 <!--printer-->
-<section class="flex ${lebar() ? 'flex-wrap' : 'flex-col'} gap-gsm"><a href="#/pin" class="tombol">${ik('key')}Ganti PIN</a>${milik() ? `<button class="tombol" data-aksi="segarkan">${ik('sync')}Segarkan data dari ${namaDb()}</button>` : ''}<button class="tombol merah" data-aksi="keluar">${ik('out')}Keluar</button></section>`;
+<section class="flex ${lebar() ? 'flex-wrap' : 'flex-col'} gap-gsm"><a href="#/pin" class="tombol">${ik('key')}Ganti PIN</a>${milik() ? `<button class="tombol" data-aksi="segarkan">${ik('sync')}Segarkan data dari ${namaDb()}</button>` : ''}</section>`;
     return lebar() ? meja({ isi: judulMeja('Profil', 'Akun, menu lain, tampilan, dan printer di perangkat ini.') + isi }) : hp({ kepala: judulHp('Profil'), isi });
   },
   pin() {
     const isi = `<section class="${KARTU} p-glg sempit flex flex-col gap-gmd">${B.gantiPin ? '<p class="catatan">Anda memakai PIN sementara. Buat PIN sendiri untuk melanjutkan.</p>' : ''}
-<form data-form="pin" class="flex flex-col gap-gmd">${[['lama', B.gantiPin ? 'PIN sementara' : 'PIN lama', 'current-password'], ['baru', 'PIN baru', 'new-password'], ['ulang', 'Ulangi PIN baru', 'new-password']].map(x => kotakPin(...x)).join('')}<p class="salah" role="alert"></p><button class="utama">Simpan PIN</button></form>${B.gantiPin ? '<button class="tombol merah" data-aksi="keluar">Keluar</button>' : ''}</section>`;
+<form data-form="pin" class="flex flex-col gap-gmd">${[['lama', B.gantiPin ? 'PIN sementara' : 'PIN lama', 'current-password'], ['baru', 'PIN baru', 'new-password'], ['ulang', 'Ulangi PIN baru', 'new-password']].map(x => kotakPin(...x)).join('')}<p class="salah" role="alert"></p><button class="utama">Simpan PIN</button></form></section>`;
     if (!B.gantiPin) return halamanBiasa('pin', 'PIN 6 angka, jangan berurutan atau kembar.', isi);
-    return `<main class="min-h-[100dvh] px-page-margin py-gxl max-w-md mx-auto flex flex-col gap-glg"><header class="flex items-center justify-between"><div class="flex items-center gap-gsm">${merek('w-11 h-11')}<h1 class="font-headline text-title-lg">Ganti PIN</h1></div>${tombolTema()}</header>${isi}</main>`;
+    return `<main class="min-h-[100dvh] px-page-margin py-gxl max-w-md mx-auto flex flex-col gap-glg"><header class="flex items-center justify-between"><div class="flex items-center gap-gsm">${merek('w-11 h-11')}<h1 class="font-headline text-title-lg">Ganti PIN</h1></div><div class="flex items-center gap-gxs">${tombolTema()}${tombolKeluar()}</div></header>${isi}</main>`;
   }
 };
 const st = (k, awal) => St[k] = St[k] || awal;
@@ -231,7 +234,7 @@ const sibuk = () => adaDialog() || sedangMengetik() || !!$('#isi [data-kotor]');
 
 /* ---------- Dialog, dan formulir yang di komputer tampil di panel kanan ---------- */
 function dialog(html) {
-  const d = document.createElement('dialog'); d.innerHTML = html;
+  document.querySelectorAll('dialog:not([open])').forEach(x => x.remove()); const d = document.createElement('dialog'); d.innerHTML = html;
   d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d;
 }
 const tutupForm = f => { const d = f && f.closest('dialog'); if (d) d.close(); };
@@ -321,10 +324,12 @@ document.addEventListener('submit', async e => {
 const Aksi = {
   kirimtunda: () => Tunda.kirimSemua(),
   hapustunda(b) { if (!b.dataset.yakin) { b.dataset.yakin = 1; b.textContent = 'Yakin hapus?'; return; } Tunda.simpan(Tunda.daftar().filter(x => x.payload.id !== b.dataset.id)); tampil(true); },
-  keluar(b) {
-    if (Tunda.daftar().length && !b.dataset.yakin) { b.dataset.yakin = 1; b.textContent = 'Masih ada transaksi belum terkirim. Tekan lagi untuk keluar'; return; }
-    keluar();
-  }, ulang: () => tampil(), tutupdialog: b => b.closest('dialog').close(),
+  /* Tombolnya selalu terlihat, jadi ditanya dulu supaya tidak keluar karena salah tekan */
+  keluar() {
+    const n = Tunda.daftar().length, isi = St.jual ? Object.keys(St.jual.isi).length : 0;
+    dialog(`<div class="flex flex-col gap-gsm"><h2>Keluar dari Toko BJA?</h2><p class="redup">Anda perlu email dan PIN untuk masuk lagi.</p>${n ? `<p class="catatan"><b>${n} transaksi belum terkirim.</b> Sebaiknya kirim dulu sebelum keluar. Bila tetap keluar, transaksi itu tersimpan di perangkat ini dan baru bisa dikirim setelah Anda masuk lagi.</p>` : ''}${isi ? `<p class="catatan">Keranjang berisi ${isi} barang akan dikosongkan.</p>` : ''}<button type="button" class="utama bahaya" data-aksi="keluarya">${ms('logout', 'text-title-lg')}Ya, Keluar</button><button type="button" class="tombol" data-aksi="tutupdialog">Batal</button></div>`);
+  },
+  keluarya() { document.querySelectorAll('dialog').forEach(d => d.remove()); keluar(); }, ulang: () => tampil(), tutupdialog: b => b.closest('dialog').close(),
   tema(b) {
     const v = b.dataset.v; if (v === 'otomatis') localStorage.removeItem('bja_tema'); else localStorage.bja_tema = v;
     pasangTema(); tampil(true);

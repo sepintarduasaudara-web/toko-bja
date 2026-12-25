@@ -1,6 +1,6 @@
 /* TOKO BJA - Sambungan ke server dan simpanan data di perangkat */
 'use strict';
-const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data', 'foto.ambil', 'stok.riwayat', 'keluar.list', 'berkas.lihat', 'cv.list', 'cv.profil', 'cv.dokumen', 'cv.foto', 'cv.nomor', 'cv.sekolah', 'kirim.list', 'kirim.ambil', 'kirim.info', 'kirim.mulai', 'kirim.berkas']); // yang boleh diulang otomatis: aksi baca, dan kiriman file yang dikenali server dari id-nya
+const BACA = new Set(['auth.boot', 'pengguna.list', 'batch', 'tarif.list', 'akun.list', 'riwayat.list', 'struk.ambil', 'toko.ambil', 'produk.list', 'pesanan.list', 'tutup.info', 'beranda.data', 'laporan.data', 'atur.ambil', 'pesanan.rinci', 'batal.list', 'peralihan.data', 'foto.ambil', 'stok.riwayat', 'barang.report', 'keluar.list', 'berkas.lihat', 'cv.list', 'cv.profil', 'cv.dokumen', 'cv.foto', 'cv.nomor', 'cv.sekolah', 'kirim.list', 'kirim.ambil', 'kirim.info', 'kirim.mulai', 'kirim.berkas']); // yang boleh diulang otomatis: aksi baca, dan kiriman file yang dikenali server dari id-nya
 class ApiError extends Error { constructor(kode, pesan) { super(pesan); this.kode = kode; } }
 const jeda = ms => new Promise(ok => setTimeout(ok, ms));
 

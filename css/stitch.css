@@ -18,6 +18,7 @@
 .text-on-surface-variant{color:var(--on-surface-variant)}
 .text-on-tertiary{color:var(--on-tertiary)}
 .text-on-tertiary-container{color:var(--on-tertiary-container)}
+.text-on-warning{color:var(--on-warning)}
 .text-on-warning-container{color:var(--on-warning-container)}
 .text-on-warning-container\/80{color:color-mix(in srgb,var(--on-warning-container) 80%,transparent)}
 .text-primary{color:var(--primary)}
@@ -166,7 +167,6 @@
 .min-h-\[48px\]{min-height:48px}
 .min-h-\[52px\]{min-height:52px}
 .min-h-\[56px\]{min-height:56px}
-.min-h-\[60px\]{min-height:60px}
 .-top-1{top:-4px}
 .-right-1{right:-4px}
 .left-3\.5{left:14px}

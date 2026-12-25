@@ -145,6 +145,6 @@ const MED_PROFIL = [['nama', 'Nama CV *', 100, 'required placeholder="CV Contoh 
 Halaman.cvprofil = async () => {
   const p = await Data.ambil('cv.profil'), desk = lebar();
   return halCv('cvprofil', 'Dipakai untuk kop, tanda tangan, dan rekening di dokumen pesanan. Tidak mengubah identitas toko.', `<section class="${KARTU} p-glg"><form data-form="profilcv" class="flex flex-col gap-gmd"><div class="kisi-form renggang">${MED_PROFIL.map(([k, l, m, a]) => medan(k, l, p[k], `maxlength="${m}" ${a || ''}`)).join('')}</div><div class="flex flex-col gap-gsm"><span class="${LBL}">Logo CV</span>${kotakGambar('logo', 'logo', p.logo, 'Pilih Logo')}</div><p class="salah" role="alert"></p><button class="utama ringkas">${ms('save', 'text-title-md')}Simpan Profil CV</button></form></section>
-<section class="flex ${desk ? 'flex-wrap' : 'flex-col'} gap-gsm">${desk ? '' : `<a href="#/beranda" class="tombol">${ms('storefront', 'text-title-md')}Buka ATM &amp; Toko</a>`}<button class="tombol merah" data-aksi="keluar">${ik('out')}Keluar</button></section>`);
+${desk ? '' : `<a href="#/beranda" class="tombol">${ms('storefront', 'text-title-md')}Buka ATM &amp; Toko</a>`}`);
 };
 Form.profilcv = async d => { const r = await API.panggil('cv.profilSimpan', d); Data.kosongkan(); Data.isi('cv.profil', undefined, r); await tampil(true); toast('Profil CV tersimpan'); };
