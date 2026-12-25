@@ -93,3 +93,12 @@ dialog.lebar-dialog{width:min(760px,calc(100% - 32px))}.kisi-form{display:grid;g
 :root{--cv-a:var(--secondary);--cv-b:var(--tertiary)}:root[data-tema=gelap]{--cv-a:#338CED;--cv-b:#E76624}.cv-a{background:var(--cv-a)!important}.cv-b{background:var(--cv-b)!important}.kunci .titik,.grafik-cv .tip .titik{width:10px;height:10px}
 .grafik-cv{position:relative}.grafik-cv svg{display:block;width:100%;height:auto;overflow:visible}.grafik-cv text{font-family:var(--f-body);font-size:11px;fill:var(--on-surface-variant);font-variant-numeric:tabular-nums}.grafik-cv text.nilai{font-weight:700;fill:var(--on-surface)}.grafik-cv .b-siplah{fill:var(--cv-a)}.grafik-cv .b-manual{fill:var(--cv-b)}.grafik-cv .kena{fill:transparent}.grafik-cv .kolom{outline:none}.grafik-cv .kolom.pilih .kena,.grafik-cv .kolom:focus-visible .kena{fill:var(--surface-container)}
 @media(max-width:1023px){.alat{width:100%}.alat>.tombol{flex:1 1 140px}}
+
+/* Akun CV: formulir, daftar barang, foto BAST, dan pintu pindah ruang */
+.kisi-form.renggang{gap:16px}@media(min-width:1024px){.kisi-form.renggang{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}}
+.barang-cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 0;border-top:1px solid var(--outline-variant)}.barang-cv>:first-child,.barang-cv>.penuh{grid-column:1/-1}.barang-cv>.tombol{align-self:end}
+@media(min-width:1024px){.barang-cv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px){.barang-cv{grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(0,1fr)) auto}.barang-cv>:first-child{grid-column:auto}}
+.foto-cv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.foto-cv figure{display:flex;flex-direction:column;gap:8px}.foto-cv img,.foto-cv .kotak{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--outline-variant);background:var(--isian);display:flex;align-items:center;justify-content:center}
+.pasangan-unduh>*{flex:1 1 0;padding:0 8px}
+@media(min-width:1024px) and (max-width:1199px){.pindah-ruang{padding:0}}

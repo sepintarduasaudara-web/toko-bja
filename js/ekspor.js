@@ -9,7 +9,7 @@ const Ekspor = {
   xlsx(lembar) {
     const x = s => String(s ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const kol = i => (i > 25 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26);
-    const sel = (v, i, b, judul) => v === '' || v === null || v === undefined ? '' : typeof v === 'number' ? `<c r="${kol(i)}${b}" s="2"><v>${v}</v></c>` : `<c r="${kol(i)}${b}" t="inlineStr"${judul ? ' s="1"' : ''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    const sel = (v, i, b, judul) => v === '' || v === null || v === undefined ? '' : typeof v === 'number' ? `<c r="${kol(i)}${b}" s="${Number.isInteger(v) ? 2 : 0}"><v>${v}</v></c>` : `<c r="${kol(i)}${b}" t="inlineStr"${judul ? ' s="1"' : ''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
     const isi = l => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${l.kolom.map((k, i) => `<col min="${i + 1}" max="${i + 1}" width="${k[1]}" customWidth="1"${k[2] === 'teks' ? ' style="3"' : ''}/>`).join('')}</cols><sheetData><row r="1">${l.kolom.map((k, i) => sel(k[0], i, 1, true)).join('')}</row>${l.baris.map((r, j) => `<row r="${j + 2}">${r.map((v, i) => sel(v, i, j + 2)).join('')}</row>`).join('')}</sheetData>${l.baris.length ? `<autoFilter ref="A1:${kol(l.kolom.length - 1)}${l.baris.length + 1}"/>` : ''}</worksheet>`;
     const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006', h = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
     return this.zip([
@@ -26,7 +26,7 @@ const Ekspor = {
     const te = new TextEncoder(), bagian = [], pusat = []; let pos = 0;
     const kepala = (sig, ukuran, isi) => { const d = new DataView(new ArrayBuffer(ukuran)); d.setUint32(0, sig, true); isi.forEach(([o, v, n]) => n === 4 ? d.setUint32(o, v, true) : d.setUint16(o, v, true)); return new Uint8Array(d.buffer); };
     berkas.forEach(([nama, teks]) => {
-      const n = te.encode(nama), b = te.encode(teks), c = this.crc(b), umum = o => [[o, 20], [o + 2, 0x800], [o + 8, 0x5A21], [o + 10, c, 4], [o + 14, b.length, 4], [o + 18, b.length, 4], [o + 22, n.length]];
+      const n = te.encode(nama), b = typeof teks === 'string' ? te.encode(teks) : teks, c = this.crc(b), umum = o => [[o, 20], [o + 2, 0x800], [o + 8, 0x5A21], [o + 10, c, 4], [o + 14, b.length, 4], [o + 18, b.length, 4], [o + 22, n.length]];
       bagian.push(kepala(0x04034b50, 30, umum(4)), n, b); pusat.push(kepala(0x02014b50, 46, [[4, 20], ...umum(6), [42, pos, 4]]), n); pos += 30 + n.length + b.length;
     });
     const besar = pusat.reduce((a, b) => a + b.length, 0);
@@ -37,10 +37,10 @@ const Ekspor = {
 
 /* PDF A4 tegak. Titik (0,0) di kiri atas, satuan poin. */
 class Pdf {
-  constructor(judul, kaki) { this.judul = judul; this.kaki = kaki; this.hal = []; this.L = 595; this.T = 842; this.m = 40; this.halaman(); }
+  constructor(judul, kaki) { this.judul = judul; this.kaki = kaki; this.hal = []; this.img = []; this.L = 595; this.T = 842; this.m = 40; this.halaman(); }
   halaman() { this.o = []; this.hal.push(this.o); this.y = this.m; }
   ruang(t) { if (this.y + t > this.T - 50) { this.halaman(); return true; } return false; }
-  aman(s) { return String(s ?? '').replace(/−/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?'); }
+  aman(s) { return String(s ?? '').replace(/[−–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7e\xa0-\xff]/g, '?'); }
   lebar(s, uk, tebal) { const c = Pdf.kanvas = Pdf.kanvas || document.createElement('canvas').getContext('2d'); c.font = `${tebal ? 'bold ' : ''}100px Helvetica, Arial, sans-serif`; return c.measureText(this.aman(s)).width * uk / 100; }
   potong(s, uk, maks) { s = this.aman(s); if (this.lebar(s, uk) <= maks) return s; while (s && this.lebar(s + '..', uk) > maks) s = s.slice(0, -1); return s + '..'; }
   warna(h) { return [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' '); }
@@ -50,6 +50,17 @@ class Pdf {
   }
   garis(titik, warna = '#D8DDEC', tebal = 0.7) { this.o.push(`${this.warna(warna)} RG ${tebal} w 1 j 1 J ${titik.map(([x, y], i) => `${x.toFixed(2)} ${(this.T - y).toFixed(2)} ${i ? 'l' : 'm'}`).join(' ')} S`); }
   kotak(x, y, l, t, warna) { this.o.push(`${this.warna(warna)} rg ${x.toFixed(2)} ${(this.T - y - t).toFixed(2)} ${l.toFixed(2)} ${t.toFixed(2)} re f`); }
+  /* Kalimat panjang dipecah menjadi beberapa baris selebar l */
+  bungkus(s, uk, l, tebal) {
+    const o = []; let b = '';
+    this.aman(s).split(/\s+/).filter(Boolean).forEach(k => {
+      if (this.lebar(b ? b + ' ' + k : k, uk, tebal) <= l) { b = b ? b + ' ' + k : k; return; }
+      if (b) o.push(b); while (this.lebar(k, uk, tebal) > l) { let n = k.length - 1; while (n > 1 && this.lebar(k.slice(0, n), uk, tebal) > l) n--; o.push(k.slice(0, n)); k = k.slice(n); } b = k;
+    });
+    if (b || !o.length) o.push(b); return o;
+  }
+  /* g: { byte (JPEG), w, h }. Dimuat utuh di dalam kotak l x t, di tengah. */
+  gambar(g, x, y, l, t) { const s = Math.min(l / g.w, t / g.h), w = g.w * s, h = g.h * s; let n = this.img.indexOf(g); if (n < 0) n = this.img.push(g) - 1; this.o.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${(x + (l - w) / 2).toFixed(2)} ${(this.T - y - (t + h) / 2).toFixed(2)} cm /G${n} Do Q`); }
   bab(s) { this.ruang(70); this.y += 22; this.teks(this.m, this.y, s, { uk: 13, tebal: true }); this.y += 8; }
   /* kolom: [judul, lebar, 'kanan'?]. Judul tabel diulang di tiap halaman. */
   tabel(kolom, baris, kosong = 'Tidak ada data.') {
@@ -60,9 +71,10 @@ class Pdf {
     baris.forEach(r => { if (this.ruang(18)) kepala(); isi(r); this.garis([[this.m, this.y], [this.L - this.m, this.y]]); });
   }
   byte() {
-    this.hal.forEach((o, i) => { this.o = o; this.teks(this.m, this.T - 24, this.kaki, { uk: 8, warna: '#59627D' }); this.teks(this.L - this.m, this.T - 24, `Halaman ${i + 1} dari ${this.hal.length}`, { uk: 8, kanan: true, warna: '#59627D' }); });
-    const n = this.hal.length, ob = [`<</Type/Catalog/Pages 2 0 R>>`, `<</Type/Pages/Count ${n}/Kids[${this.hal.map((_, i) => `${6 + i * 2} 0 R`).join(' ')}]>>`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>', `<</Title(${this.aman(this.judul).replace(/[\\()]/g, '\\$&')})>>`];
-    this.hal.forEach((o, i) => { const s = o.join('\n'); ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${this.L} ${this.T}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7 + i * 2} 0 R>>`, `<</Length ${s.length}>>\nstream\n${s}\nendstream`); });
+    if (this.kaki) this.hal.forEach((o, i) => { this.o = o; this.teks(this.m, this.T - 24, this.kaki, { uk: 8, warna: '#59627D' }); this.teks(this.L - this.m, this.T - 24, `Halaman ${i + 1} dari ${this.hal.length}`, { uk: 8, kanan: true, warna: '#59627D' }); });
+    const n = this.hal.length, satu = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return s; }, ob = [`<</Type/Catalog/Pages 2 0 R>>`, `<</Type/Pages/Count ${n}/Kids[${this.hal.map((_, i) => `${6 + i * 2} 0 R`).join(' ')}]>>`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>', `<</Title(${this.aman(this.judul).replace(/[\\()]/g, '\\$&')})>>`];
+    this.hal.forEach((o, i) => { const s = o.join('\n'); ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${this.L} ${this.T}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${this.img.length ? `/XObject<<${this.img.map((_, j) => `/G${j} ${6 + n * 2 + j} 0 R`).join(' ')}>>` : ''}>>/Contents ${7 + i * 2} 0 R>>`, `<</Length ${s.length}>>\nstream\n${s}\nendstream`); });
+    this.img.forEach(g => ob.push(`<</Type/XObject/Subtype/Image/Width ${g.w}/Height ${g.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${g.byte.length}>>\nstream\n${satu(g.byte)}\nendstream`));
     let s = '%PDF-1.4\n'; const pos = ob.map((x, i) => { const p = s.length; s += `${i + 1} 0 obj\n${x}\nendobj\n`; return p; }), xr = s.length;
     s += `xref\n0 ${ob.length + 1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${ob.length + 1}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${xr}\n%%EOF`;
     return Uint8Array.from(s, c => c.charCodeAt(0)); // semua teks sudah satu byte per huruf

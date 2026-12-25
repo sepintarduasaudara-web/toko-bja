@@ -49,9 +49,10 @@ const Impor = {
   jadi_teks(v) { if (typeof v === 'number' && Math.abs(v) >= 1e15) throw new Error('angka terlalu panjang sehingga dipotong Excel. Ubah format selnya menjadi Teks, lalu ketik ulang.'); return String(v).trim(); },
   jadi_angka(v, k) {
     if (typeof v === 'string') {
+      if (k.persen) v = v.replace('%', '');
       let s = v.replace(/rp|\s|\u00a0/gi, ''); if (s === '' || s === '-') return ''; const min = /^\(.*\)$|^[-−]/.test(s); s = s.replace(/[()−-]/g, '');
       const titik = s.lastIndexOf('.'), koma = s.lastIndexOf(','), des = Math.max(titik, koma), ekor = s.length - des - 1; // tanda terakhir adalah desimal, kecuali diikuti tepat 3 angka
-      const pakai = des >= 0 && (titik >= 0 && koma >= 0 || ekor !== 3) && s.split(s[des]).length === 2; s = pakai ? s.slice(0, des).replace(/[.,]/g, '') + '.' + s.slice(des + 1) : s.replace(/[.,]/g, '');
+      const pakai = des >= 0 && (k.persen || titik >= 0 && koma >= 0 || ekor !== 3) && s.split(s[des]).length === 2; s = pakai ? s.slice(0, des).replace(/[.,]/g, '') + '.' + s.slice(des + 1) : s.replace(/[.,]/g, '');
       if (!/^\d+(\.\d*)?$/.test(s)) throw new Error('"' + v + '" bukan angka.'); v = Number(s) * (min ? -1 : 1);
     }
     if (k.potongan) v = Math.abs(v); if (v < 0) throw new Error('tidak boleh minus.'); return k.pecahan ? Math.round(v * 1000) / 1000 : Math.round(v);

@@ -47,6 +47,7 @@
 .break-words{overflow-wrap:anywhere}
 .constructor{function Object() { [native code] }}
 .cursor-pointer{cursor:pointer}
+.fixed{position:fixed}
 .flex{display:flex}
 .flex-1{flex:1 1 0%}
 .flex-col{flex-direction:column}
@@ -81,6 +82,7 @@
 .transition-colors{transition:color .12s,background-color .12s,border-color .12s}
 .transition-opacity{transition:opacity .12s}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.underline{text-decoration:underline}
 .whitespace-nowrap{white-space:nowrap}
 .p-glg{padding:24px}
 .p-gmd{padding:16px}

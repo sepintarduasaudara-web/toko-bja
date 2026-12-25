@@ -15,11 +15,16 @@ const KOLOM_CV = [
   { k: 'statusPesanan', judul: 'Status', lebar: 16, nama: ['Status Pesanan'], ket: 'Status pesanan, bebas diisi.' },
   { k: 'tanggalPenerusan', judul: 'Tanggal Penerusan Dana', lebar: 23, jenis: 'tanggal', nama: ['Tanggal Penerusan', 'Tgl Penerusan Dana', 'Tanggal Cair'], ket: 'Tanggal dana masuk ke CV, hari/bulan/tahun. Kosongkan bila belum cair.' },
   { k: 'nomorInvoice', judul: 'Nomor Invoice', lebar: 22, nama: ['No Invoice', 'Invoice'], ket: 'Nomor invoice.' },
-  { k: 'sumberDana', judul: 'Sumber Dana', lebar: 16, nama: ['Dana'], ket: 'Misalnya BOS Reguler.' }
+  { k: 'sumberDana', judul: 'Sumber Dana', lebar: 16, nama: ['Dana'], ket: 'Misalnya BOS Reguler.' },
+  { k: 'persenPajakBadan', judul: 'Pajak Badan (%)', lebar: 16, jenis: 'angka', pecahan: 1, persen: 1, nama: ['Persen Pajak Badan', 'Pajak Badan'], ket: 'Persen dari Nilai Pesanan. Tulis angkanya saja, misalnya 0,5. Rupiahnya dihitung aplikasi. Kosongkan bila tidak berubah.' }
 ];
-const CONTOH_CV = ['INV-2026-000123', 'SDN 1 Contoh', 'Kota Contoh', '10', '1000000', '1000000', '99099', '13514', '10000', '877387', 'Penyedia', 'Selesai', '25/12/2026', 'INV/2026/12/001', 'BOS Reguler'];
+/* Tampil di tabel dan Excel data, tetapi tidak diisi: hasil hitungan server */
+const LIHAT_CV = KOLOM_CV.concat({ k: 'pajakBadan', judul: 'Pajak Badan', lebar: 16, jenis: 'angka', uang: 1 });
+const hitungBadan = (nilai, persen) => Math.round(nilai * persen / 100);
+const CONTOH_CV = ['INV-2026-000123', 'SDN 1 Contoh', 'Kota Contoh', '10', '1000000', '1000000', '99099', '13514', '10000', '877387', 'Penyedia', 'Selesai', '25/12/2026', 'INV/2026/12/001', 'BOS Reguler', '0,5'];
 const SUB_CV = { manual: 'Transaksi Manual', siplah: 'SIPLAH' };
 let cvKini = [];
+const TAB_CV = { cv: 'manual', cvsiplah: 'siplah', cvgrafik: 'laporan' };
 const cvAwal = () => ({ tab: 'manual', q: '', tahun: '', dana: '', thn: B.hariIni.slice(0, 4), batas: 50 });
 const cairCv = x => !!x.tanggalPenerusan, batalCv = x => /batal|tolak/i.test(x.statusPesanan);
 const tahunCv = () => [...new Set(cvKini.map(x => x.tanggalPenerusan.slice(0, 4)).concat(B.hariIni.slice(0, 4)))].filter(Boolean).sort().reverse();
@@ -28,42 +33,65 @@ function saringCv() {
   return cvKini.filter(x => x.sumber === s.tab && (!s.tahun || !cairCv(x) || x.tanggalPenerusan.startsWith(s.tahun)) && (!s.dana || (s.dana === 'cair') === cairCv(x)) && (!q || [x.nomorPesanan, x.namaSekolah, x.kotaTujuan, x.nomorInvoice, x.statusPesanan, x.sumberDana].join(' ').toLowerCase().includes(q)));
 }
 const jumlahCv = (l, k) => l.reduce((a, x) => a + x[k], 0);
-const nilaiCv = (x, k) => k.uang ? rp(x[k.k]) : k.jenis === 'angka' ? jml(x[k.k]) : k.jenis === 'tanggal' ? (x[k.k] ? tglSedang(x[k.k]) : 'Belum cair') : x[k.k] || '–';
+const nilaiCv = (x, k) => k.uang ? rp(x[k.k]) : k.persen ? jml(x[k.k]) + '%' : k.jenis === 'angka' ? jml(x[k.k]) : k.jenis === 'tanggal' ? (x[k.k] ? tglSedang(x[k.k]) : 'Belum cair') : x[k.k] || '–';
 function isiCv() {
   const s = St.cv, l = saringCv(), p = l.slice(0, s.batas);
-  if (!l.length) return cvKini.some(x => x.sumber === s.tab) ? kosong('Tidak ada yang cocok', 'Ubah pencarian atau saringannya.') : kosong('Belum ada transaksi ' + SUB_CV[s.tab], 'Tekan Tambah, atau unduh template lalu unggah Excel-nya.');
+  if (!l.length) return cvKini.some(x => x.sumber === s.tab) ? kosong('Tidak ada yang cocok', 'Ubah pencarian atau saringannya.') : kosong(s.tab === 'manual' ? 'Belum ada transaksi manual' : 'Belum ada transaksi SIPLAH', s.tab === 'manual' ? 'Isi formulir Transaksi Manual, atau unduh template lalu unggah Excel-nya.' : 'Unduh template lalu unggah Excel-nya, atau tekan Tambah.');
   const lagi = l.length > p.length ? `<div class="flex justify-center"><button type="button" class="tombol" data-aksi="cvlagi">Tampilkan lebih banyak (${jml(l.length - p.length)})</button></div>` : '';
   if (!lebar()) return p.map(x => `<button type="button" data-aksi="bukacv" data-id="${esc(x.id)}" class="${KARTU} p-gmd flex flex-col gap-gsm text-left w-full"><span class="flex items-start justify-between gap-gsm w-full"><span class="min-w-0"><span class="block font-headline text-title-md text-on-surface break-words">${esc(x.namaSekolah)}</span><span class="block font-mono text-label-sm text-on-surface-variant break-words">${esc(x.nomorPesanan)}</span></span>${cairCv(x) ? lencana('Cair ' + tglPendek(x.tanggalPenerusan), 'hijau') : lencana('Belum cair', 'oranye')}</span><span class="flex items-end justify-between gap-gsm w-full pt-gxs border-t border-outline-variant"><span class="font-body text-label-sm text-on-surface-variant min-w-0 break-words">Nilai ${rp(x.nilaiPesanan)}<br>${esc([x.kotaTujuan, x.statusPesanan].filter(Boolean).join(' • '))}</span><span class="font-headline text-title-lg tabular-nums text-on-surface">${rp(x.uangDiterima)}</span></span></button>`).join('') + lagi;
-  return `<div class="${KARTU} gulir tabel-cv" tabindex="0" role="region" aria-label="Tabel ${SUB_CV[s.tab]}, geser ke samping untuk melihat semua kolom"><table><thead><tr><th>No</th>${KOLOM_CV.map(k => `<th class="${k.jenis === 'angka' ? 'ka' : ''}">${k.judul}</th>`).join('')}</tr></thead><tbody>${p.map((x, i) => `<tr data-aksi="bukacv" data-id="${esc(x.id)}" tabindex="0"><td>${i + 1}</td>${KOLOM_CV.map(k => `<td class="${k.jenis === 'angka' ? 'ka' : ''}${k.jenis === 'tanggal' && !x[k.k] ? ' text-warning' : ''}">${esc(nilaiCv(x, k))}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td></td>${KOLOM_CV.map((k, i) => `<td class="${k.jenis === 'angka' ? 'ka' : ''}">${i === 0 ? `Total ${jml(l.length)} pesanan` : k.uang ? rp(jumlahCv(l, k.k)) : k.jenis === 'angka' ? jml(jumlahCv(l, k.k)) : ''}</td>`).join('')}</tr></tfoot></table></div>${lagi}`;
+  return `<div class="${KARTU} gulir tabel-cv" tabindex="0" role="region" aria-label="Tabel ${SUB_CV[s.tab]}, geser ke samping untuk melihat semua kolom"><table><thead><tr><th>No</th>${LIHAT_CV.map(k => `<th class="${k.jenis === 'angka' ? 'ka' : ''}">${k.judul}</th>`).join('')}</tr></thead><tbody>${p.map((x, i) => `<tr data-aksi="bukacv" data-id="${esc(x.id)}" tabindex="0"><td>${i + 1}</td>${LIHAT_CV.map(k => `<td class="${k.jenis === 'angka' ? 'ka' : ''}${k.jenis === 'tanggal' && !x[k.k] ? ' text-warning' : ''}">${esc(nilaiCv(x, k))}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td></td>${LIHAT_CV.map((k, i) => `<td class="${k.jenis === 'angka' ? 'ka' : ''}">${i === 0 ? `Total ${jml(l.length)} pesanan` : k.uang ? rp(jumlahCv(l, k.k)) : k.persen ? '' : k.jenis === 'angka' ? jml(jumlahCv(l, k.k)) : ''}</td>`).join('')}</tr></tfoot></table></div>${lagi}`;
 }
 const kartuCv = () => { const l = saringCv(), belum = l.filter(x => !cairCv(x) && !batalCv(x)); return kartuLaporan('bg-kartu border border-outline-variant', 'Pesanan', jml(l.length), 'Sesuai saringan', '', 'text-on-surface-variant') + kartuLaporan('bg-kartu border border-outline-variant', 'Nilai Pesanan', rp(jumlahCv(l, 'nilaiPesanan')), 'Sebelum potongan', '', 'text-on-surface-variant') + kartuLaporan('bg-success-container text-on-success-container', 'Uang Diterima', rp(jumlahCv(l.filter(cairCv), 'uangDiterima')), 'Dana yang sudah cair') + kartuLaporan('bg-warning-container text-on-warning-container', 'Belum Cair', rp(jumlahCv(belum, 'nilaiPesanan')), jml(belum.length) + ' pesanan, nilai pesanan'); };
 const TOMBOL_UTAMA = 'min-h-[44px] px-gmd rounded-md bg-primary text-on-primary font-headline text-label-md inline-flex items-center gap-gxs shrink-0 hover:opacity-95';
-Halaman.cv = async () => {
-  const s = st('cv', cvAwal()), desk = lebar(); cvKini = await Data.ambil('cv.list'); const lap = s.tab === 'laporan';
-  const tambah = lap ? '' : `<button type="button" data-aksi="tambahcv" class="${TOMBOL_UTAMA}">${ms('add', 'text-title-md')}<span>${desk ? 'Tambah Transaksi' : 'Tambah'}</span></button>`, tab = pil('cv.tab', [['manual', `Transaksi Manual (${cvKini.filter(x => x.sumber === 'manual').length})`], ['siplah', `SIPLAH (${cvKini.filter(x => x.sumber === 'siplah').length})`], ['laporan', 'Grafik Pendapatan']], s.tab, desk ? 'gap-gsm' : '');
-  const alat = `<div class="flex flex-wrap items-center justify-between gap-gsm"><div class="flex flex-wrap gap-gsm">${`<select data-isi="cv.tahun" aria-label="Tahun dana cair" class="pil">${opsi([['', 'Semua tahun']].concat(tahunCv().map(t => [t, 'Tahun ' + t])), s.tahun)}</select><select data-isi="cv.dana" aria-label="Status dana" class="pil">${opsi([['', 'Semua dana'], ['cair', 'Sudah cair'], ['belum', 'Belum cair']], s.dana)}</select>`}</div><div class="flex flex-wrap gap-gsm alat"><button type="button" class="tombol" data-aksi="templatecv">${ms('table_view', 'text-title-md')}Unduh Template</button>${tombolImpor('cv')}<button type="button" class="tombol" data-aksi="excelcv">${ms('table_view', 'text-title-md')}Unduh Data</button></div></div>`;
-  const isi = lap ? laporanCv() : `${desk ? '' : kotakCari('cv.q', 'Cari sekolah, nomor pesanan...')}<section aria-label="Ringkasan" id="kartucv" class="angka4 grid ${desk ? 'grid-cols-4 gap-gmd' : 'grid-cols-2 gap-gsm'} items-stretch">${kartuCv()}</section>${alat}<section id="daftarcv" class="flex flex-col gap-gsm">${isiCv()}</section>`;
-  if (!desk) return hp({ kepala: judulHp('Akun CV', '', tambah), atas: '', isi: tab + isi });
-  return meja({ cari: lap ? undefined : ['cv.q', 'Cari sekolah, nomor pesanan, atau invoice...'], isi: judulMeja('Akun CV', 'Penjualan ke sekolah. Catatan ini terpisah dari kas dan laba toko.', tambah) + tab + isi });
-};
-Ubah.cv = (k, x) => {
-  const s = St.cv; s.batas = 50; if (k === 'tab') { s.q = ''; return; }
-  if (k === 'q') { const d = $('#daftarcv'); if (d) { d.innerHTML = isiCv(); $('#kartucv').innerHTML = kartuCv(); } } else if (x.dataset.isi) tampil(true);
-};
-Aksi.cvlagi = () => { St.cv.batas += 100; tampil(true); };
-
-/* ---------- Tambah dan ubah ---------- */
-function formCv(x) {
-  const sumber = x ? x.sumber : St.cv.tab, saran = k => [...new Set(cvKini.map(y => y[k]).concat({ statusPesanan: ['Selesai', 'Diproses', 'Dibatalkan'], pembayarPajak: ['Penyedia', 'Sekolah'], sumberDana: ['BOS Reguler'] }[k]))].filter(Boolean).slice(0, 30), v = x || {};
-  const satu = k => k.uang ? inpRp(k.k, k.judul, v[k.k] || 0) : inp(k.k, k.judul, k.jenis === 'angka' ? (v[k.k] ? String(v[k.k]).replace('.', ',') : '') : v[k.k], k.jenis === 'tanggal' ? 'type="date"' : k.jenis === 'angka' ? 'inputmode="decimal" placeholder="0"' : `maxlength="${k.k === 'namaSekolah' ? 120 : 60}"${k.k === 'namaSekolah' || k.k === 'nomorPesanan' && sumber === 'siplah' ? ' required' : ''}${k.k === 'nomorPesanan' && sumber === 'manual' ? ' placeholder="Kosong = dibuat otomatis"' : ''}${/^(statusPesanan|pembayarPajak|sumberDana)$/.test(k.k) ? ` list="s-${k.k}"` : ''}`) + (/^(statusPesanan|pembayarPajak|sumberDana)$/.test(k.k) ? `<datalist id="s-${k.k}">${saran(k.k).map(t => `<option value="${esc(t)}">`).join('')}</datalist>` : '');
-  const d = dialog(`<form data-form="cv"><h2>${x ? 'Ubah' : 'Tambah'} ${SUB_CV[sumber]}</h2><input type="hidden" name="id" value="${esc(v.id || '')}"><input type="hidden" name="sumber" value="${sumber}"><div class="kisi-form">${KOLOM_CV.map(k => `<div class="panel-form">${satu(k)}${k.k === 'uangDiterima' ? '<button type="button" class="tombol" data-aksi="hitungcv">Hitung dari dibayarkan − potongan</button>' : ''}${k.k === 'tanggalPenerusan' ? '<small>Kosongkan bila dananya belum cair.</small>' : ''}</div>`).join('')}</div>${kakiDialog}${x ? `<button type="button" class="tombol merah" data-aksi="hapuscv" data-id="${esc(x.id)}">Hapus Transaksi</button>` : ''}</form>`);
-  d.classList.add('lebar-dialog');
+/* Kepala khusus Akun CV: tanpa pencarian, lonceng, atau tautan milik ATM dan Toko */
+const kepalaCv = cari => `<header class="flex items-center justify-between gap-gmd">${cari ? kotakCari(...cari) : '<span></span>'}<a href="#/cvprofil" class="flex items-center gap-gsm shrink-0">${foto(B.me.nama)}<span class="leading-tight"><span class="block font-headline text-label-lg text-on-surface">${esc(B.me.nama)}</span><span class="block font-body text-label-sm text-on-surface-variant">Akun CV</span></span></a></header>`;
+const halCv = (id, ket, isi, o = {}) => lebar() ? meja({ kepala: kepalaCv(o.cari), isi: judulMeja(labelHal(id), ket, o.tombol || '') + isi, kanan: o.kanan, bawah: o.bawah }) : hp({ kepala: judulHp(labelHal(id), '', o.tombol || ''), atas: '', isi: isi + (o.kanan || ''), kaki: o.bawah });
+async function daftarHalCv(id) {
+  const s = st('cv', cvAwal()), desk = lebar(), tab = TAB_CV[id]; if (s.tab !== tab) { s.tab = tab; s.q = ''; s.batas = 50; }
+  cvKini = await Data.ambil('cv.list'); if (tab === 'laporan') return halCv(id, 'Dana yang sudah cair dari SIPLAH dan Transaksi Manual.', laporanCv());
+  const manual = tab === 'manual', alat = `<div class="flex flex-wrap items-center justify-between gap-gsm"><div class="flex flex-wrap gap-gsm"><select data-isi="cv.tahun" aria-label="Tahun dana cair" class="pil">${opsi([['', 'Semua tahun']].concat(tahunCv().map(t => [t, 'Tahun ' + t])), s.tahun)}</select><select data-isi="cv.dana" aria-label="Status dana" class="pil">${opsi([['', 'Semua dana'], ['cair', 'Sudah cair'], ['belum', 'Belum cair']], s.dana)}</select></div><div class="flex flex-wrap gap-gsm alat"><button type="button" class="tombol" data-aksi="templatecv">${ms('table_view', 'text-title-md')}Unduh Template</button>${tombolImpor('cv')}<button type="button" class="tombol" data-aksi="excelcv">${ms('table_view', 'text-title-md')}Unduh Data</button></div></div>`;
+  const form = !manual ? '' : desk ? `<section class="${KARTU} p-glg flex flex-col gap-gmd"><div><h2 class="font-headline text-title-lg text-on-surface">Formulir Transaksi Manual</h2><p class="font-body text-label-md text-on-surface-variant">Isi lalu simpan. Transaksinya langsung muncul di daftar bawah.</p></div>${isiFormCv(null, 'manual', true)}</section>` : `<button type="button" class="utama" data-aksi="tambahcv">${ms('edit_note')}Isi Transaksi Manual</button>`;
+  const tombol = manual ? '' : `<button type="button" data-aksi="tambahcv" class="${TOMBOL_UTAMA}">${ms('add', 'text-title-md')}<span>${desk ? 'Tambah SIPLAH' : 'Tambah'}</span></button>`;
+  return halCv(id, manual ? 'Penjualan ke sekolah di luar SIPLAH.' : 'Penjualan ke sekolah lewat SIPLAH. Unggah Excel-nya, atau tambah satu per satu.', `${desk ? '' : kotakCari('cv.q', 'Cari sekolah, nomor pesanan...')}${form}<section aria-label="Ringkasan" id="kartucv" class="angka4 grid ${desk ? 'grid-cols-4 gap-gmd' : 'grid-cols-2 gap-gsm'} items-stretch">${kartuCv()}</section>${alat}<section id="daftarcv" class="flex flex-col gap-gsm">${isiCv()}</section>`, { cari: ['cv.q', 'Cari sekolah, nomor pesanan, atau invoice...'], tombol });
 }
+['cv', 'cvsiplah', 'cvgrafik'].forEach(id => { Halaman[id] = () => daftarHalCv(id); });
+/* Hanya daftar yang digambar ulang, supaya formulir yang sedang diisi tidak hilang */
+const segarDaftarCv = () => { const d = $('#daftarcv'); if (d) { d.innerHTML = isiCv(); $('#kartucv').innerHTML = kartuCv(); } };
+Ubah.cv = k => { St.cv.batas = 50; if (k === 'thn') tampil(true); else segarDaftarCv(); };
+Aksi.cvlagi = () => { St.cv.batas += 100; segarDaftarCv(); };
+
+/* ---------- Formulir: di halaman (komputer) atau dialog (HP, dan saat mengubah) ---------- */
+const SARAN_CV = { statusPesanan: ['Selesai', 'Diproses', 'Dibatalkan'], pembayarPajak: ['Penyedia', 'Sekolah'], sumberDana: ['BOS Reguler'], namaSekolah: [], kotaTujuan: [] };
+const medan = (n, l, v, atr = '', ket = '') => `<label class="isian flex flex-col gap-gxs"><span class="${LBL}">${l}</span><input name="${n}" value="${esc(v ?? '')}" ${atr} autocomplete="off">${ket ? `<span class="font-body text-label-sm text-on-surface-variant">${ket}</span>` : ''}</label>`;
+const koma = n => n ? String(n).replace('.', ',') : '';
+/* Persen terakhir yang dipakai menjadi isian awal, karena biasanya sama untuk semua pesanan */
+const persenAkhir = () => { const l = cvKini.filter(x => x.persenPajakBadan).sort((a, b) => a.input < b.input ? 1 : -1)[0]; return l ? koma(l.persenPajakBadan) : ''; };
+function isiFormCv(x, sumber, dalam) {
+  const v = x || dalam && St.cvDraf || { persenPajakBadan: persenAkhir() }, teks = !x && dalam && St.cvDraf, awal = dalam ? 'sh-' : 'sd-';
+  const satu = k => {
+    const n = v[k.k], wajib = k.k === 'namaSekolah' || k.k === 'nomorPesanan' && sumber === 'siplah';
+    if (k.k === 'persenPajakBadan') return medan(k.k, 'Pajak Badan (%)', teks || !x ? n : koma(n), 'inputmode="decimal" placeholder="Contoh 0,5"', `<span data-badan>${teksBadan(ang(v.nilaiPesanan), teks || !x ? n : koma(n))}</span>`);
+    if (k.uang) return medan(k.k, k.judul, teks ? n : rib(n), 'data-rp inputmode="numeric" placeholder="0"') + (k.k === 'uangDiterima' ? '<button type="button" class="tombol" data-aksi="hitungcv">Hitung otomatis</button>' : '');
+    if (k.jenis === 'tanggal') return medan(k.k, k.judul, n, 'type="date"', 'Kosongkan bila dananya belum cair.');
+    if (k.jenis === 'angka') return medan(k.k, k.judul, teks ? n : koma(n), 'inputmode="decimal" placeholder="0"');
+    return medan(k.k, k.judul + (wajib ? ' *' : ''), n, `maxlength="${k.k === 'namaSekolah' ? 120 : 60}"${wajib ? ' required' : ''}${k.k === 'nomorPesanan' && sumber === 'manual' ? ' placeholder="Kosong = dibuat otomatis"' : ''}${SARAN_CV[k.k] ? ` list="${awal + k.k}"` : ''}`) + (SARAN_CV[k.k] ? `<datalist id="${awal + k.k}">${[...new Set(SARAN_CV[k.k].concat(cvKini.map(y => y[k.k])))].filter(Boolean).slice(0, 40).map(t => `<option value="${esc(t)}">`).join('')}</datalist>` : '');
+  };
+  return `<form data-form="cv"${dalam ? ' data-dalam' : ''} class="flex flex-col gap-gmd">${dalam ? '' : `<h2>${x ? 'Ubah' : 'Tambah'} ${SUB_CV[sumber]}</h2>`}<input type="hidden" name="id" value="${esc(x ? x.id : '')}"><input type="hidden" name="sumber" value="${sumber}"><div class="kisi-form renggang">${KOLOM_CV.map(k => `<div class="flex flex-col gap-gxs">${satu(k)}</div>`).join('')}</div><p class="salah" role="alert"></p>${dalam ? `<div class="flex flex-wrap gap-gsm"><button class="utama ringkas">${ms('save', 'text-title-md')}Simpan Transaksi</button><button type="button" class="tombol" data-aksi="kosongkancv">Kosongkan</button></div>` : `<button class="utama">Simpan</button>${x ? `<button type="button" class="tombol" data-aksi="dokumencv" data-id="${esc(x.id)}">${ms('folder', 'text-title-md')}Dokumen Pesanan</button>` : ''}<button type="button" class="tombol" data-aksi="tutupdialog">Batal</button>${x ? `<button type="button" class="tombol merah" data-aksi="hapuscv" data-id="${esc(x.id)}">Hapus Transaksi</button>` : ''}`}</form>`;
+}
+/* Rupiah Pajak Badan ikut berubah saat persen atau Nilai Pesanan diketik */
+function teksBadan(nilai, persen) {
+  let p = 0; try { p = des(persen); } catch (g) { return 'Tulis angkanya saja, misalnya 0,5.'; }
+  return p > 100 ? 'Paling besar 100%.' : `Pajak Badan <b class="text-on-surface">${rp(hitungBadan(nilai, p))}</b> dari Nilai Pesanan`;
+}
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form=cv]'); if (!f) return; $('[data-badan]', f).innerHTML = teksBadan(ang(f.elements.nilaiPesanan.value), f.elements.persenPajakBadan.value); if ('dalam' in f.dataset) St.cvDraf = Object.fromEntries(new FormData(f)); });
+function formCv(x) { const d = dialog(isiFormCv(x, x ? x.sumber : St.cv.tab)); d.classList.add('lebar-dialog'); }
 Aksi.tambahcv = () => formCv();
+Aksi.kosongkancv = () => { St.cvDraf = null; tampil(true); };
+Aksi.dokumencv = b => { tutupForm(b); if (!St.cvdok || St.cvdok.id !== b.dataset.id) St.cvdok = { id: b.dataset.id }; if (location.hash === '#/cvdokumen') tampil(); else location.hash = '#/cvdokumen'; };
 Aksi.bukacv = b => { const x = cvKini.find(y => y.id === b.dataset.id); if (x) formCv(x); };
-Aksi.hitungcv = b => { const e = b.form.elements, n = k => ang(e[k].value), v = n('jumlahDibayarkan') - n('ppn') - n('pph22') - n('biayaAdmin'); if (v < 0) throw new Error('Potongan lebih besar dari jumlah dibayarkan.'); e.uangDiterima.value = rib(v); b.form.dataset.kotor = 1; };
+Aksi.hitungcv = b => { const e = b.form.elements, n = k => ang(e[k].value), v = n('jumlahDibayarkan') - n('ppn') - n('pph22') - n('biayaAdmin'); if (v < 0) throw new Error('Potongan lebih besar dari jumlah dibayarkan.'); e.uangDiterima.value = rib(v); b.form.dataset.kotor = 1; e.uangDiterima.dispatchEvent(new Event('input', { bubbles: true })); };
 function selesaiCv(r) { setelahSimpan(r); Data.isi('cv.list', undefined, r.daftar); return r; }
-Form.cv = async (d, f) => { const p = { ...d, jumlah: des(d.jumlah) }; KOLOM_CV.filter(k => k.uang).forEach(k => { p[k.k] = ang(d[k.k]); }); selesaiCv(await API.panggil('cv.simpan', p)); tutupForm(f); tampil(true); toast('Transaksi CV tersimpan'); };
+Form.cv = async (d, f) => { const p = { ...d, jumlah: des(d.jumlah) }; KOLOM_CV.filter(k => k.uang).forEach(k => { p[k.k] = ang(d[k.k]); }); p.persenPajakBadan = des(d.persenPajakBadan); selesaiCv(await API.panggil('cv.simpan', p)); tutupForm(f); if ('dalam' in f.dataset) St.cvDraf = null; tampil(true); toast('Transaksi CV tersimpan'); };
 Aksi.hapuscv = async b => { if (!b.dataset.yakin) { b.dataset.yakin = 1; b.textContent = 'Yakin hapus? Tekan sekali lagi'; return; } selesaiCv(await API.panggil('cv.hapus', { id: b.dataset.id })); tutupForm(b); tampil(true); toast('Transaksi dihapus'); };
 
 /* ---------- Excel ---------- */
@@ -72,20 +100,21 @@ Impor.jenis.cv = {
   periksa(b) {
     b.baru = !cvKini.some(x => x.sumber === St.cv.tab && x.nomorPesanan.toLowerCase() === b.nomorPesanan.toLowerCase());
     if (!b.nomorPesanan) b.galat.push('Nomor Pesanan kosong'); if (!b.namaSekolah) b.galat.push('Nama Sekolah kosong');
+    if (b.persenPajakBadan > 100) b.galat.push('Pajak Badan (%) paling besar 100'); if (b.persenPajakBadan > 0 && b.persenPajakBadan < .05) b.galat.push('Pajak Badan (%) ditulis angkanya saja, misalnya 0,5, tanpa format persen');
     if (b.tanggalPenerusan && !b.uangDiterima) b.galat.push('Uang yang diterima Penyedia kosong, padahal tanggal penerusan dana sudah diisi');
   },
   lihat: [['Nomor Pesanan', b => b.nomorPesanan], ['Nama Sekolah', b => b.namaSekolah], ['Uang diterima', b => rp(b.uangDiterima || 0), 'ka'], ['Dana cair', b => b.tanggalPenerusan ? tglSedang(b.tanggalPenerusan) : 'Belum']],
-  async kirim(baris) { return selesaiCv(await API.panggil('cv.impor', { sumber: St.cv.tab, baris: baris.map(b => { KOLOM_CV.forEach(k => { if (k.jenis === 'angka' && b[k.k] === '') b[k.k] = 0; }); return b; }) })); }
+  async kirim(baris) { return selesaiCv(await API.panggil('cv.impor', { sumber: St.cv.tab, baris: baris.map(b => { KOLOM_CV.forEach(k => { if (k.jenis === 'angka' && !k.persen && b[k.k] === '') b[k.k] = 0; }); return b; }) })); }
 };
 Aksi.templatecv = () => Impor.template(SUB_CV[St.cv.tab], KOLOM_CV, CONTOH_CV);
-const lembarCv = (l, nama) => ({ nama, kolom: KOLOM_CV.map(k => [k.judul, k.lebar]), baris: l.map(x => KOLOM_CV.map(k => k.jenis === 'tanggal' && x[k.k] ? x[k.k].split('-').reverse().join('/') : x[k.k])) });
+const lembarCv = (l, nama) => ({ nama, kolom: LIHAT_CV.map(k => [k.judul, k.lebar]), baris: l.map(x => LIHAT_CV.map(k => k.jenis === 'tanggal' && x[k.k] ? x[k.k].split('-').reverse().join('/') : x[k.k])) });
 Aksi.excelcv = () => Ekspor.unduh(Ekspor.xlsx([lembarCv(saringCv(), SUB_CV[St.cv.tab])]), `${SUB_CV[St.cv.tab]} ${B.hariIni}.xlsx`, XLSX);
 
 /* ---------- Grafik pendapatan: batang bertumpuk per bulan ---------- */
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 function bulanCv(thn) {
-  const o = BLN.map((b, i) => ({ label: b, judul: new Date(2000, i, 1).toLocaleDateString('id-ID', { month: 'long' }) + ' ' + thn, n: 0, manual: 0, siplah: 0, nilai: 0, pajak: 0, admin: 0 }));
-  cvKini.filter(x => x.tanggalPenerusan.startsWith(thn + '-')).forEach(x => { const b = o[Number(x.tanggalPenerusan.slice(5, 7)) - 1]; b.n++; b[x.sumber] += x.uangDiterima; b.nilai += x.nilaiPesanan; b.pajak += x.ppn + x.pph22; b.admin += x.biayaAdmin; });
+  const o = BLN.map((b, i) => ({ label: b, judul: new Date(2000, i, 1).toLocaleDateString('id-ID', { month: 'long' }) + ' ' + thn, n: 0, manual: 0, siplah: 0, nilai: 0, pajak: 0, admin: 0, badan: 0 }));
+  cvKini.filter(x => x.tanggalPenerusan.startsWith(thn + '-')).forEach(x => { const b = o[Number(x.tanggalPenerusan.slice(5, 7)) - 1]; b.n++; b[x.sumber] += x.uangDiterima; b.nilai += x.nilaiPesanan; b.pajak += x.ppn + x.pph22; b.admin += x.biayaAdmin; b.badan += x.pajakBadan; });
   return o;
 }
 let batangKini = [];
@@ -106,8 +135,8 @@ document.addEventListener('pointerover', e => { if (batangKini.length) tipCv(kol
 document.addEventListener('pointerdown', e => { if (batangKini.length) tipCv(kolomDari(e)); });
 document.addEventListener('focusin', e => { const g = kolomDari(e); if (g) tipCv(g); });
 document.addEventListener('focusout', e => { if (kolomDari(e)) tipCv(null); });
-const BARIS_CV = [['Bulan', x => x.judul], ['Pesanan', x => jml(x.n)], ['Nilai Pesanan', x => rp(x.nilai)], ['Pajak', x => rp(x.pajak)], ['Biaya Admin', x => rp(x.admin)], ['SIPLAH', x => rp(x.siplah)], ['Transaksi Manual', x => rp(x.manual)], ['Pendapatan', x => rp(x.siplah + x.manual)]];
-const totalCv = k => k.reduce((a, x) => { ['n', 'manual', 'siplah', 'nilai', 'pajak', 'admin'].forEach(f => { a[f] += x[f]; }); return a; }, { judul: 'Total', n: 0, manual: 0, siplah: 0, nilai: 0, pajak: 0, admin: 0 });
+const BARIS_CV = [['Bulan', x => x.judul], ['Pesanan', x => jml(x.n)], ['Nilai Pesanan', x => rp(x.nilai)], ['PPN + PPH 22', x => rp(x.pajak)], ['Biaya Admin', x => rp(x.admin)], ['SIPLAH', x => rp(x.siplah)], ['Transaksi Manual', x => rp(x.manual)], ['Pendapatan', x => rp(x.siplah + x.manual)], ['Pajak Badan', x => rp(x.badan)], ['Setelah Pajak Badan', x => rp(x.siplah + x.manual - x.badan)]];
+const totalCv = k => k.reduce((a, x) => { ['n', 'manual', 'siplah', 'nilai', 'pajak', 'admin', 'badan'].forEach(f => { a[f] += x[f]; }); return a; }, { judul: 'Total', n: 0, manual: 0, siplah: 0, nilai: 0, pajak: 0, admin: 0, badan: 0 });
 function laporanCv() {
   const s = St.cv, k = bulanCv(s.thn), T = totalCv(k), semua = T.manual + T.siplah, belum = cvKini.filter(x => !cairCv(x) && !batalCv(x)), desk = lebar(), sekolah = {};
   cvKini.filter(x => x.tanggalPenerusan.startsWith(s.thn + '-')).forEach(x => { const o = sekolah[x.namaSekolah] = sekolah[x.namaSekolah] || { n: 0, v: 0 }; o.n++; o.v += x.uangDiterima; });
@@ -120,5 +149,5 @@ ${top.length ? kartuRinci('Sekolah dengan Pendapatan Terbesar', top.map(([n, o])
 }
 Aksi.excellapcv = () => {
   const t = St.cv.thn, k = bulanCv(t), l = s => cvKini.filter(x => x.sumber === s && x.tanggalPenerusan.startsWith(t + '-'));
-  Ekspor.unduh(Ekspor.xlsx([{ nama: 'Per Bulan', kolom: BARIS_CV.map((c, i) => [c[0], i ? 18 : 20]), baris: k.concat(totalCv(k)).map(x => [x.judul, x.n, x.nilai, x.pajak, x.admin, x.siplah, x.manual, x.siplah + x.manual]) }, lembarCv(l('siplah'), 'SIPLAH'), lembarCv(l('manual'), 'Transaksi Manual')]), `Pendapatan CV ${t}.xlsx`, XLSX);
+  Ekspor.unduh(Ekspor.xlsx([{ nama: 'Per Bulan', kolom: BARIS_CV.map((c, i) => [c[0], i ? 18 : 20]), baris: k.concat(totalCv(k)).map(x => [x.judul, x.n, x.nilai, x.pajak, x.admin, x.siplah, x.manual, x.siplah + x.manual, x.badan, x.siplah + x.manual - x.badan]) }, lembarCv(l('siplah'), 'SIPLAH'), lembarCv(l('manual'), 'Transaksi Manual')]), `Pendapatan CV ${t}.xlsx`, XLSX);
 };

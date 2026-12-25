@@ -25,7 +25,12 @@ const HAL = {
   riwayat: { ikon: 'receipt_long', nama: 'Riwayat', isi: 'Daftar transaksi' },
   tutup: { ikon: 'point_of_sale', nama: 'Tutup Kasir', isi: 'Hitung uang laci dan selisih' },
   laporan: { ikon: 'monitoring', nama: 'Laporan Laba', isi: 'Grafik, Excel, dan PDF' },
-  cv: { ikon: 'school', nama: 'Akun CV', isi: 'Transaksi manual, SIPLAH, dan grafik' },
+  /* Akun CV adalah ruang tersendiri: menunya tidak bercampur dengan ATM dan Toko. Izinnya mengikuti menu 'cv' dari server. */
+  cv: { ikon: 'edit_note', nama: 'Transaksi Manual', pendek: 'Manual', cv: 1 },
+  cvsiplah: { ikon: 'school', nama: 'SIPLAH', pendek: 'SIPLAH', cv: 1 },
+  cvdokumen: { ikon: 'folder', nama: 'Dokumen Pesanan', pendek: 'Dokumen', cv: 1 },
+  cvgrafik: { ikon: 'monitoring', nama: 'Grafik Pendapatan', pendek: 'Grafik', cv: 1 },
+  cvprofil: { ikon: 'store', nama: 'Profil CV', pendek: 'Profil CV', cv: 1 },
   pengaturan: { ikon: 'tune', nama: 'Pengaturan', isi: 'Channel, tarif, dan pengguna' },
   pindah: { ikon: 'swap_horiz', nama: 'Pindah Saldo', warna: 'atm', isi: 'Antar akun dan kas' },
   keluar: { ikon: 'payments', nama: 'Pengeluaran', isi: 'Listrik, servis, dan lainnya' },
@@ -34,9 +39,10 @@ const HAL = {
   profil: { ikon: 'person', nama: 'Profil', bebas: 1 },
   pin: { ikon: 'key', nama: 'Ganti PIN', bebas: 1 }
 };
-const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'cv', 'pengaturan'];
+const MENU_KIRI = ['beranda', 'atm', 'toko', 'pesanan', 'riwayat', 'tutup', 'laporan', 'pengaturan'], MENU_CV = ['cv', 'cvsiplah', 'cvdokumen', 'cvgrafik', 'cvprofil'];
+const ruangCv = () => !!(HAL[location.hash.slice(2)] || {}).cv;
 const labelHal = id => HAL[id].nama;
-const boleh = id => !!HAL[id] && (!!HAL[id].bebas || B.menu.some(m => m.id === id));
+const boleh = id => !!HAL[id] && (!!HAL[id].bebas || B.menu.some(m => m.id === (HAL[id].cv ? 'cv' : id)));
 
 function toast(m, galat) {
   const t = $('#toast'); t.textContent = m; t.className = 'tampil' + (galat ? ' galat' : '');
@@ -64,8 +70,9 @@ const kotakCari = (kunci, contoh) => { const [h, k] = kunci.split('.'); return `
 const kepalaMeja = (kunci = 'cari.q', contoh = 'Cari produk ATK, no nota, atau no tujuan...') => `<header class="flex items-center justify-between gap-gmd">${kotakCari(kunci, contoh)}
 <div class="flex items-center gap-gmd shrink-0"><div class="flex items-center gap-gxs px-gsm py-gxs rounded-full bg-primary-container text-on-primary-container font-body text-label-md">${ms('verified_user', 'text-title-md')}<span>${esc(B.me.peran)}</span></div>${tombolBel()}
 <a href="#/profil" class="flex items-center gap-gsm">${foto(B.me.nama)}<div class="leading-tight"><p class="font-headline text-label-lg text-on-surface">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">${shift()} • ${esc(tglPendek(B.hariIni))}</p></div></a></div></header>`;
-const meja = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="meja${o.kanan ? '' : ' satu'}"><main>${o.kepala ?? kepalaMeja(...(o.cari || []))}${Tunda.html()}${o.isi}</main>${o.kanan ? `<${o.formKanan ? `form data-form="${o.formKanan}"` : 'aside'} class="kanan"><div class="flex flex-col ${o.jarak || 'gap-gmd'}">${o.kanan}</div>${o.bawah ? `<div class="bawah-kanan">${o.bawah}</div>` : ''}</${o.formKanan ? 'form' : 'aside'}>` : ''}</${o.form ? 'form' : 'div'}>`;
-const hp = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="halaman flex flex-col ${o.kaki ? 'pb-40' : 'pb-24'}">${o.kepala}<main class="px-page-margin ${o.atas ?? 'pt-gmd'} flex flex-col gap-gmd">${Tunda.html()}${o.isi}</main>${o.kaki ? `<footer class="kaki"><div class="${o.kakiKelas || 'p-gmd'} flex flex-col gap-gsm">${o.kaki}</div></footer>` : ''}</${o.form ? 'form' : 'div'}>`;
+const tundaHtml = () => ruangCv() ? '' : Tunda.html(); // transaksi ATM dan Toko yang tertunda tidak tampil di Akun CV
+const meja = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="meja${o.kanan ? '' : ' satu'}"><main>${o.kepala ?? kepalaMeja(...(o.cari || []))}${tundaHtml()}${o.isi}</main>${o.kanan ? `<${o.formKanan ? `form data-form="${o.formKanan}"` : 'aside'} class="kanan"><div class="flex flex-col ${o.jarak || 'gap-gmd'}">${o.kanan}</div>${o.bawah ? `<div class="bawah-kanan">${o.bawah}</div>` : ''}</${o.formKanan ? 'form' : 'aside'}>` : ''}</${o.form ? 'form' : 'div'}>`;
+const hp = o => `<${o.form ? `form data-form="${o.form}"` : 'div'} class="halaman flex flex-col ${o.kaki ? 'pb-40' : 'pb-24'}">${o.kepala}<main class="px-page-margin ${o.atas ?? 'pt-gmd'} flex flex-col gap-gmd">${tundaHtml()}${o.isi}</main>${o.kaki ? `<footer class="kaki"><div class="${o.kakiKelas || 'p-gmd'} flex flex-col gap-gsm">${o.kaki}</div></footer>` : ''}</${o.form ? 'form' : 'div'}>`;
 const WARNA_HP = { atm: ['bg-secondary text-on-secondary', 'bg-atm-accent text-on-surface'], toko: ['bg-tertiary text-on-tertiary', 'bg-toko-accent text-on-surface'], umum: ['bg-primary text-on-primary', 'bg-surface-container-lowest/20 text-on-primary'] };
 const kepalaHp = (judul, ket = '', warna = 'umum') => `<header class="${WARNA_HP[warna][0]} px-page-margin py-gmd flex items-center justify-between gap-gsm"><div class="flex items-center gap-gsm min-w-0"><a href="#/beranda" aria-label="Kembali ke Beranda" class="${TOMBOL_BULAT} ${WARNA_HP[warna][1]}">${ms('arrow_back', 'text-title-lg')}</a><div class="min-w-0"><h1 class="font-headline text-title-lg">${esc(judul)}</h1>${ket ? `<p class="font-body text-label-sm opacity-90 tabular-nums">${esc(ket)}</p>` : ''}</div></div>${tombolTema(warna === 'umum' ? 'bg-surface-container-lowest/20 text-on-primary' : 'bg-surface-container-lowest text-on-surface')}</header>`;
 const judulHp = (judul, ket = '', kanan = '') => `<header class="px-page-margin pt-gmd pb-gsm flex items-center justify-between gap-gsm"><div class="min-w-0"><h1 class="font-headline text-headline-lg-mobile text-on-surface">${esc(judul)}</h1>${ket}</div><div class="flex items-center gap-gxs shrink-0">${tombolTema()}${kanan}</div></header>`;
@@ -124,13 +131,23 @@ function pasangBoot(b) {
 /* ---------- Kerangka: menu kiri di komputer, menu bawah di HP ---------- */
 const lencanaNav = k => `<span data-lencana="${k}"${Lencana[k] ? '' : ' hidden'} class="lencana-nav inline-flex items-center justify-center min-w-6 h-6 px-gxs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm tabular-nums">${Lencana[k]}</span>`;
 function kerangka() {
+  kerangka.cv = ruangCv() && !B.gantiPin && boleh('cv'); if (kerangka.cv) return kerangkaCv();
   const bisa = id => !B.gantiPin && boleh(id), bwh = (id, label) => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${label}</span></a>`;
   $('#app').innerHTML = `<div class="kerangka${B.gantiPin ? ' polos' : ''}"><aside class="sisi"><div class="flex flex-col gap-glg"><div class="flex items-center gap-gsm py-gxs px-1">${merek()}<div class="lebar"><p class="font-headline text-title-lg text-on-surface leading-none">${esc(B.toko.nama)}</p><p class="font-body text-label-sm text-on-surface-variant">ATM Mini &amp; Toko</p></div></div>
 <nav aria-label="Menu utama" class="nav-kiri">${MENU_KIRI.filter(bisa).map(id => `<a href="#/${id}" data-menu="${id}" title="${esc(labelHal(id))}" class="${id === 'pesanan' ? 'pesanan' : HAL[id].warna || ''}"><span>${ms(HAL[id].ikon)}<span class="lebar">${esc(labelHal(id))}</span></span>${id === 'pesanan' || id === 'riwayat' ? lencanaNav(id) : ''}</a>`).join('')}</nav></div>
-<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant"><div id="tersimpan"></div><button type="button" data-aksi="gantitema" aria-label="Mode Gelap / Terang" class="flex items-center gap-gsm min-h-[44px] px-gmd rounded-md border border-outline-variant text-on-surface hover:bg-surface-container font-headline text-label-md transition-colors">${ms('dark_mode', 'text-title-md')}<span class="lebar">Mode Gelap / Terang</span></button></div></aside>
+<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${bisa('cv') ? pindahRuang('cv', 'school', 'Buka Akun CV') : ''}<div id="tersimpan"></div><button type="button" data-aksi="gantitema" aria-label="Mode Gelap / Terang" class="flex items-center gap-gsm min-h-[44px] px-gmd rounded-md border border-outline-variant text-on-surface hover:bg-surface-container font-headline text-label-md transition-colors">${ms('dark_mode', 'text-title-md')}<span class="lebar">Mode Gelap / Terang</span></button></div></aside>
 <div id="isi" tabindex="-1"></div>
 <nav class="bawah" aria-label="Navigasi bawah">${bwh('beranda', 'Beranda')}${bwh('riwayat', 'Riwayat')}<a href="#/tambah" aria-label="Tambah transaksi cepat"><span class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm">${ms('add', 'text-headline-sm')}</span></a>${bwh('pesanan', 'Pesanan')}${bwh('profil', 'Profil')}</nav></div>`;
   statusSimpan();
+}
+/* Satu-satunya pintu antara ATM & Toko dan Akun CV */
+const pindahRuang = (id, ikon, teks) => `<a href="#/${id}" title="${teks}" class="tombol pindah-ruang">${ms(ikon, 'text-title-md')}<span class="lebar">${teks}</span></a>`;
+function kerangkaCv() {
+  $('#app').innerHTML = `<div class="kerangka"><aside class="sisi"><div class="flex flex-col gap-glg"><div class="flex items-center gap-gsm py-gxs px-1"><div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">${ms('school', 'text-headline-sm', 1)}</div><div class="lebar"><p class="font-headline text-title-lg text-on-surface leading-none">Akun CV</p><p class="font-body text-label-sm text-on-surface-variant">Penjualan ke sekolah</p></div></div>
+<nav aria-label="Menu Akun CV" class="nav-kiri">${MENU_CV.map(id => `<a href="#/${id}" data-menu="${id}" title="${esc(labelHal(id))}"><span>${ms(HAL[id].ikon)}<span class="lebar">${esc(labelHal(id))}</span></span></a>`).join('')}</nav></div>
+<div class="flex flex-col gap-gsm pt-gmd border-t border-outline-variant">${pindahRuang('beranda', 'storefront', 'Buka ATM & Toko')}<button type="button" data-aksi="gantitema" aria-label="Mode Gelap / Terang" class="flex items-center gap-gsm min-h-[44px] px-gmd rounded-md border border-outline-variant text-on-surface hover:bg-surface-container font-headline text-label-md transition-colors">${ms('dark_mode', 'text-title-md')}<span class="lebar">Mode Gelap / Terang</span></button></div></aside>
+<div id="isi" tabindex="-1"></div>
+<nav class="bawah" aria-label="Navigasi bawah Akun CV">${MENU_CV.map(id => `<a href="#/${id}" data-menu="${id}">${ms(HAL[id].ikon)}<span>${HAL[id].pendek}</span></a>`).join('')}</nav></div>`;
 }
 const belumKirim = () => Tunda.daftar().length;
 function statusSimpan() {
@@ -157,7 +174,8 @@ const Halaman = {
   profil() {
     let di = 'otomatis'; try { di = localStorage.bja_tema || di; } catch (e) { }
     const isi = `<section class="${KARTU} p-gmd flex items-center justify-between gap-gmd"><div class="flex items-center gap-gmd min-w-0">${foto(B.me.nama, 'w-12 h-12')}<div class="min-w-0"><p class="font-headline text-title-md">${esc(B.me.nama)}</p><p class="font-body text-label-sm text-on-surface-variant break-words">${esc(B.me.email)}</p></div></div>${lencana(B.me.peran, 'ungu')}</section>
-<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'cv', 'produk', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>
+<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Menu lainnya</h2><div class="grid ${lebar() ? 'grid-cols-2' : ''} gap-gsm">${(lebar() ? ['pindah', 'keluar', 'produk'] : ['atm', 'toko', 'pindah', 'keluar', 'tutup', 'laporan', 'produk', 'pengaturan']).filter(boleh).map(barisMenu).join('')}</div></section>${lebar() || !boleh('cv') ? '' : `
+<section class="flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Usaha lain</h2><a href="#/cv" class="${KARTU} p-gmd flex items-center justify-between gap-gsm"><span class="flex items-center gap-gsm min-w-0"><span class="w-10 h-10 rounded-md ${LENCANA.ungu} flex items-center justify-center shrink-0">${ms('school', 'text-title-lg')}</span><span class="min-w-0"><span class="block font-headline text-label-lg text-on-surface">Buka Akun CV</span><span class="block font-body text-label-sm text-on-surface-variant">Penjualan ke sekolah, menunya terpisah</span></span></span>${ms('chevron_right', 'text-title-lg text-on-surface-variant')}</a></section>`}
 <section class="${KARTU} p-gmd flex flex-col gap-gsm"><h2 class="font-headline text-title-md text-on-surface">Tampilan</h2>${pilAksi('tema', [['otomatis', 'Otomatis'], ['terang', 'Terang'], ['gelap', 'Gelap']], di)}</section>
 <!--printer-->
 <section class="flex ${lebar() ? 'flex-wrap' : 'flex-col'} gap-gsm"><a href="#/pin" class="tombol">${ik('key')}Ganti PIN</a>${milik() ? `<button class="tombol" data-aksi="segarkan">${ik('sync')}Segarkan data dari ${namaDb()}</button>` : ''}<button class="tombol merah" data-aksi="keluar">${ik('out')}Keluar</button></section>`;
@@ -185,11 +203,12 @@ async function tampil(diam) {
   if (!B) return;
   let id = location.hash.slice(2) || 'beranda';
   if (B.gantiPin) id = 'pin'; else if (!boleh(id)) { location.replace('#/beranda'); return; }
+  if (kerangka.cv !== (!!HAL[id].cv && !B.gantiPin)) kerangka();
   const no = ++urut, isi = $('#isi'), sederhana = h => lebar() ? meja({ isi: h }) : hp({ kepala: judulHp(labelHal(id)), isi: h });
   document.querySelectorAll('[data-menu]').forEach(a => a.dataset.menu === (INDUK[id] || id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = labelHal(id) + ' | Toko BJA';
+  document.title = labelHal(id) + (HAL[id].cv ? ' | Akun CV' : ' | Toko BJA');
   const tunggu = diam ? 0 : setTimeout(() => { if (no === urut) { document.body.dataset.hal = ''; isi.innerHTML = sederhana(`<div class="daftar" aria-busy="true"><div class="kartu tulang"></div><div class="kartu tulang"></div><div class="kartu tulang"></div></div>`); } }, 90);
-  if (id !== 'beranda') segarLencana();
+  if (id !== 'beranda' && !HAL[id].cv) segarLencana();
   try {
     const h = await Halaman[id]();
     if (no === urut) { document.body.dataset.hal = id; const panel = $('.kanan', isi), y = diam && panel ? panel.scrollTop : 0; isi.innerHTML = h; if (y && $('.kanan', isi)) $('.kanan', isi).scrollTop = y; if (!diam) scrollTo(0, 0); if (id === 'beranda') segarLencana(); statusSimpan(); }
