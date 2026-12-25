@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>CV. Sepintar Dua Saudara</title>
+<meta name="description" content="Fotokopi, alat tulis, percetakan, ATM mini, dan pengadaan barang sekolah di Kabupaten Bogor.">
+<meta property="og:title" content="CV. Sepintar Dua Saudara">
+<meta property="og:description" content="Fotokopi, alat tulis, percetakan, ATM mini, dan pengadaan barang sekolah di Kabupaten Bogor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M54 8H26a18 18 0 0 0 0 36h4V32h-4a6 6 0 0 1 0-12h16z' fill='%230fa3a8'/%3E%3Cpath d='M10 56h28a18 18 0 0 0 0-36h-4v12h4a6 6 0 0 1 0 12H22z' fill='%230b2036'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+/* Halaman perusahaan. Berdiri sendiri: tidak memakai CSS, JS, atau data aplikasi kasir. */
+:root { color-scheme: light; --teal: #0b8287; --teal2: #0fa3a8; --navy: #0b2036; --teks: #40566b; --aqua: #e3f6f8; --garis: #dcebf0; --judul: 'Red Hat Display', system-ui, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--teks); font: 16px/1.6 'Red Hat Text', system-ui, sans-serif; overflow-x: clip; }
+.isi { max-width: 1200px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--judul); color: var(--navy); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+h1 b, h2 b { font-weight: inherit; }
+h1 span, h2 span { color: var(--teal); }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+.kecil { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); font-weight: 600; }
+.tombol { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 26px; border-radius: 99px; background: linear-gradient(100deg, #08747a, #0b8a8f); color: #fff; font-weight: 600; box-shadow: 0 10px 22px -10px #08747acc; transition: transform .2s; }
+.tombol:hover { transform: translateY(-2px); }
+.tombol svg, .panah svg { width: 18px; height: 18px; flex: none; }
+.garis { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+header { position: sticky; top: 0; z-index: 5; background: #ffffffee; backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px); }
+header .isi { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
+.merek { display: flex; align-items: center; gap: 12px; font-family: var(--judul); color: var(--navy); font-weight: 800; font-size: 20px; line-height: 1.05; }
+.merek svg, .merek img { width: 44px; height: 44px; flex: none; object-fit: contain; }
+.merek > span { text-transform: uppercase; }
+.merek small { display: block; font: 700 14.5px/1.25 var(--judul); letter-spacing: .13em; color: var(--teal); }
+nav { display: flex; align-items: center; gap: 28px; font-weight: 500; color: var(--navy); }
+nav a:not(.tombol) { padding: 10px 0; border-bottom: 2px solid transparent; }
+nav a:not(.tombol):hover, nav a.kini { color: var(--teal); border-color: var(--teal2); }
+nav .tombol { min-height: 44px; padding: 0 22px; }
+
+.utama { position: relative; background: radial-gradient(60% 90% at 88% 40%, #c8eef2 0, #e9f8fa 55%, #fff 100%); }
+.utama .isi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); align-items: end; gap: 12px; padding-top: 28px; }
+.sapa { align-self: center; display: grid; gap: 20px; justify-items: start; padding-bottom: 96px; }
+.sapa h1 { font-size: clamp(38px, 5.1vw, 64px); font-weight: 800; }
+.sapa h1 span { display: block; }
+.sapa p:not(.kecil) { font-size: 18px; max-width: 34ch; }
+.aksi { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.aksi a:not(.tombol) { color: var(--navy); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.aksi a:not(.tombol):hover { color: var(--teal); }
+.gambar svg { width: 100%; height: auto; }
+
+.fakta { position: relative; margin-top: clamp(-58px, -4vw, -22px); background: #fff; border-radius: 22px; box-shadow: 0 18px 44px -22px #0b20364d, 0 0 0 1px #eaf4f6; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); padding: 24px 8px; }
+.fakta div { display: flex; align-items: center; gap: 14px; padding: 4px 20px; border-left: 1px solid var(--garis); }
+.fakta div:first-child { border: 0; }
+.fakta i { width: 52px; height: 52px; border-radius: 50%; background: var(--aqua); color: var(--teal); display: grid; place-items: center; flex: none; }
+.fakta i svg { width: 26px; height: 26px; }
+.fakta b { display: block; font: 800 23px/1.15 var(--judul); color: var(--navy); }
+.fakta span { font-size: 14px; line-height: 1.35; display: block; }
+
+section { padding-block: 72px 0; }
+.kepala { text-align: center; display: grid; gap: 12px; justify-items: center; margin-bottom: 34px; }
+.kepala h2 { font-size: clamp(29px, 3.9vw, 46px); font-weight: 800; }
+.kepala h2 span { display: block; }
+.kepala p:last-child { max-width: 58ch; font-size: 17px; }
+.layanan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.layanan a { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 4px 18px; align-content: start; padding: 22px 22px 60px; background: #fff; border-radius: 18px; box-shadow: 0 14px 34px -22px #0b203659, 0 0 0 1px #e8f2f5; transition: transform .2s, box-shadow .2s; }
+.layanan a:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -22px #0b203673, 0 0 0 1px #bfe5e8; }
+.lambang { width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; color: #fff; }
+.lambang svg { width: 32px; height: 32px; }
+.layanan h3 { font-size: 20px; margin-bottom: 7px; }
+.layanan p { font-size: 15.5px; line-height: 1.5; }
+.panah { position: absolute; right: 18px; bottom: 16px; width: 34px; height: 34px; border-radius: 50%; background: var(--aqua); color: var(--teal); display: grid; place-items: center; }
+
+.kirim { margin-top: 72px; padding-block: 56px; background: var(--navy); color: #c3d5e2; }
+.kirim .isi { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: 28px 56px; align-items: center; }
+.kirim h2 { color: #fff; font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 14px; }
+.kirim h2 span { color: #5fd9dc; }
+.kirim ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.kirim li { display: grid; gap: 10px; align-content: start; font-size: 15.5px; line-height: 1.5; }
+.kirim li svg { width: 100%; height: 132px; }
+.kirim li b { font: 700 19px/1.2 var(--judul); color: #fff; }
+
+.ajak { margin-top: 72px; border-radius: 24px; background: linear-gradient(100deg, #d3f0f3, #ecf9fa 55%, #cfeef1); display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.1fr); align-items: end; gap: 28px; overflow: hidden; }
+.ajak > svg { width: 100%; height: auto; }
+.ajak div { align-self: center; padding: 36px 32px 36px 0; display: grid; gap: 14px; justify-items: start; }
+.ajak h2 { font-size: clamp(27px, 3.1vw, 38px); }
+
+footer { margin-top: 72px; background: var(--navy); color: #d3e0ea; padding-bottom: env(safe-area-inset-bottom, 0px); }
+footer ul { list-style: none; margin: 0; padding: 30px 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 6px 32px; }
+footer li b { font-weight: 400; overflow-wrap: anywhere; }
+footer li > * { display: flex; gap: 12px; align-items: center; min-height: 44px; }
+footer li svg { width: 22px; height: 22px; color: #45cdd1; flex: none; }
+footer a:hover { color: #fff; text-decoration: underline; }
+footer p { border-top: 1px solid #ffffff1f; padding: 18px 0 22px; text-align: center; font-size: 14px; }
+footer p b { color: #5fd9dc; }
+
+@media (max-width: 1000px) {
+  .fakta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .fakta div:nth-child(odd) { border: 0; }
+  .layanan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kirim .isi { grid-template-columns: minmax(0, 1fr); }
+  nav a:not(.tombol) { display: none; }
+}
+@media (max-width: 720px) {
+  .utama .isi { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .sapa { padding-bottom: 8px; gap: 16px; }
+  .sapa h1 { font-size: clamp(38px, 11.5vw, 54px); }
+  .gambar { margin-inline: -12px; }
+  .fakta { margin-top: -22px; }
+  .ajak { grid-template-columns: minmax(0, 1fr); }
+  .ajak div { order: -1; padding: 30px 24px 0; }
+  footer ul { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 540px) {
+  section { padding-top: 56px; }
+  .merek { font-size: 17px; gap: 10px; } .merek svg { width: 38px; height: 38px; }
+  nav .tombol { padding: 0 16px; font-size: 15px; } nav .tombol svg { display: none; }
+  .fakta { padding: 18px 4px; } .fakta div { flex-direction: column; text-align: center; gap: 8px; padding: 4px 10px; }
+  .fakta b { font-size: 20px; }
+  .layanan { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .kirim ol { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .kirim li { grid-template-columns: 116px minmax(0, 1fr); column-gap: 16px; } .kirim li svg { grid-row: 1 / 3; height: 100px; } .kirim li b { align-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17b3b5"/><stop offset="1" stop-color="#0a757b"/></linearGradient>
+    <linearGradient id="gNavy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b3d5e"/><stop offset="1" stop-color="#0b2036"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 64 64"><path d="M54 8H26a18 18 0 0 0 0 36h4V32h-4a6 6 0 0 1 0-12h16z" fill="url(#gTeal)"/><path d="M10 56h28a18 18 0 0 0 0-36h-4v12h4a6 6 0 0 1 0 12H22z" fill="url(#gNavy)"/></symbol>
+    <symbol id="logoputih" viewBox="0 0 64 64"><path d="M54 8H26a18 18 0 0 0 0 36h4V32h-4a6 6 0 0 1 0-12h16z" fill="#fff"/><path d="M10 56h28a18 18 0 0 0 0-36h-4v12h4a6 6 0 0 1 0 12H22z" fill="#fff" opacity=".72"/></symbol>
+    <symbol id="kanan" viewBox="0 0 24 24"><path class="garis" d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="lanjut" viewBox="0 0 24 24"><path class="garis" d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="telepon" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 2.6 9 2l2.4 5.4-2 1.9a13 13 0 0 0 5.3 5.3l1.9-2L22 15l-.6 2.400A4.5 4.5 0 0 1 17 21C9.3 21 3 14.7 3 7a4.5 4.5 0 0 1 3.6-4.400z"/></symbol>
+    <symbol id="peta" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.500C4.5 15 12 22 12 22s7.5-7 7.5-12.500A7.5 7.5 0 0 0 12 2zm0 10.200a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.400z"/></symbol>
+    <symbol id="tanaman" viewBox="0 0 120 170"><g>
+      <path d="M58 112C20 96 4 66 8 40c26 10 46 34 50 72z" fill="#4f9a72"/><path d="M62 112c38-16 54-46 50-72-26 10-46 34-50 72z" fill="#3b8560"/>
+      <path d="M58 112C34 78 30 40 44 10c20 24 26 62 18 102z" fill="#7cc095"/><path d="M61 112c2-40 14-68 34-86 6 30-8 64-34 86z" fill="#5fae80"/><path d="M57 112C40 96 26 90 14 92c10 18 26 24 43 20z" fill="#69b488"/>
+      <path d="M24 108h72l-7 52a8 8 0 0 1-8 7H39a8 8 0 0 1-8-7z" fill="#f7fbfc"/><path d="M72 108h24l-7 52a8 8 0 0 1-8 7H64c6-18 9-38 8-59z" fill="#d5e4ea"/><rect x="20" y="102" width="80" height="13" rx="6" fill="#fff"/><path d="M70 102h24a6 6 0 0 1 0 13H70z" fill="#dfebf0"/>
+    </g></symbol>
+  </defs>
+</svg>
+
+<header><div class="isi">
+  <a class="merek" href="#beranda" aria-label="Ke atas"><svg aria-hidden="true"><use href="#logo"/></svg><span><span id="merek1">CV. SEPINTAR</span><small id="merek2">DUA SAUDARA</small></span></a>
+  <nav aria-label="Menu utama"><a class="kini" href="#beranda">Beranda</a><a href="#layanan">Layanan</a><a href="#kirimfile" data-bagian="kirimTampil">Kirim File</a><a href="#kontak">Kontak</a><a class="tombol" href="./?masuk">Masuk Aplikasi <svg aria-hidden="true"><use href="#kanan"/></svg></a></nav>
+</div></header>
+
+<main>
+<div class="utama" id="beranda"><div class="isi">
+  <div class="sapa">
+    <p class="kecil">Cetak · Belanja · Transaksi</p>
+    <h1><b data-i="judul1">Kebutuhan Anda</b> <span data-i="judul2">Beres di Sini</span></h1>
+    <p data-i="keterangan">Fotokopi, alat tulis, percetakan, dan ATM mini di satu tempat. Sekolah juga bisa memesan barang lewat kami.</p>
+    <div class="aksi"><a class="tombol" href="#layanan">Lihat Layanan <svg aria-hidden="true"><use href="#kanan"/></svg></a><a data-telepon hidden><svg width="20" height="20" style="color:var(--teal)" aria-hidden="true"><use href="#telepon"/></svg><span></span></a></div>
+  </div>
+  <div class="gambar">
+  <svg viewBox="0 0 760 640" role="img" aria-label="Dua bersaudara di meja toko: satu memakai laptop, satu membawa hasil cetakan">
+    <defs>
+      <radialGradient id="kulit" cx=".38" cy=".32" r=".8"><stop stop-color="#ffd9b8"/><stop offset=".62" stop-color="#f3b88d"/><stop offset="1" stop-color="#d9925f"/></radialGradient>
+      <linearGradient id="bajuA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1aa7a8"/><stop offset=".55" stop-color="#0b7f84"/><stop offset="1" stop-color="#075a60"/></linearGradient>
+      <linearGradient id="bajuB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35608a"/><stop offset=".6" stop-color="#1f4166"/><stop offset="1" stop-color="#132c49"/></linearGradient>
+      <linearGradient id="rambut" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#5c4238"/><stop offset=".5" stop-color="#33231f"/><stop offset="1" stop-color="#1d1413"/></linearGradient>
+      <linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6ecf1"/><stop offset=".5" stop-color="#bcc8d2"/><stop offset="1" stop-color="#8d9dab"/></linearGradient>
+      <linearGradient id="meja" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dfecf1"/></linearGradient>
+      <radialGradient id="cahaya" cx=".4" cy=".35" r=".75"><stop stop-color="#b5e7ec"/><stop offset="1" stop-color="#d8f3f5"/></radialGradient>
+      <filter id="lembut" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+      <g id="wajah">
+        <path d="M-24-172h48v46c-10 18-38 18-48 0z" fill="#d48f60"/>
+        <ellipse cx="-65" cy="-222" rx="13" ry="18" fill="#e9a878"/><ellipse cx="65" cy="-222" rx="13" ry="18" fill="#cf8752"/>
+        <path d="M-65-238c0-66 130-66 130 0 0 54-30 90-65 90s-65-36-65-90z" fill="url(#kulit)"/>
+        <ellipse cx="-38" cy="-194" rx="13" ry="8" fill="#f08d72" opacity=".35"/><ellipse cx="38" cy="-194" rx="13" ry="8" fill="#e2724f" opacity=".3"/>
+        <ellipse cx="-25" cy="-220" rx="12.5" ry="14" fill="#fff"/><ellipse cx="25" cy="-220" rx="12.5" ry="14" fill="#fff"/>
+        <circle cx="-23" cy="-218" r="9" fill="#4b2f22"/><circle cx="27" cy="-218" r="9" fill="#4b2f22"/><circle cx="-23" cy="-218" r="4.5" fill="#170d0a"/><circle cx="27" cy="-218" r="4.5" fill="#170d0a"/><circle cx="-26" cy="-222" r="3" fill="#fff"/><circle cx="24" cy="-222" r="3" fill="#fff"/>
+        <path d="M-38-229c5-9 21-9 26 0M12-229c5-9 21-9 26 0" fill="none" stroke="#2a1b17" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M-40-246q14-9 27-2M13-248q14-7 27 2" fill="none" stroke="#33231f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-3-212q-8 14 5 16" fill="none" stroke="#c97b4a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-19-183q19 17 38 0-5 22-19 22t-19-22z" fill="#8f2f2c"/><path d="M-16-181q16 11 32 0l-3 6q-13 6-26 0z" fill="#fff"/>
+      </g>
+    </defs>
+    <circle cx="440" cy="330" r="296" fill="url(#cahaya)"/>
+    <path d="M40 486C70 380 130 430 170 330s110-90 130-30 10 180-40 240z" fill="#c6edf0" opacity=".7"/>
+    <!-- rak alat tulis -->
+    <g><rect x="560" y="196" width="190" height="12" rx="6" fill="#fff"/><path d="M566 208h178l-6 9H572z" fill="#a9d6dc"/>
+      <rect x="664" y="128" width="17" height="68" rx="3" fill="#0b7f84"/><rect x="683" y="138" width="15" height="58" rx="3" fill="#f5b638"/><rect x="700" y="122" width="19" height="74" rx="3" fill="#24476c"/><rect x="721" y="134" width="14" height="62" rx="3" fill="#ee7c7c"/><path d="M664 142h17v5h-17zM700 138h19v5h-19z" fill="#fff" opacity=".6"/></g>
+    <!-- saudara belakang -->
+    <g transform="translate(262 560) scale(1.080)">
+      <path d="M-122 40C-126-66-112-112-64-128l36-12h56l36 12c48 16 62 62 58 168z" fill="url(#bajuB)"/>
+      <path d="M-30-141q30 34 60 0l8 4q-38 48-76 0z" fill="#fff"/><path d="M-30-141q30 34 60 0l8 4q-16 22-38 23z" fill="#dbe7ee"/>
+      <use href="#wajah"/>
+      <path d="M-68-226c-10-52 14-86 62-88 14-10 62-2 70 30 12 14 12 36 4 58-4-20-10-32-20-40-24 6-58 4-82-8-18 10-28 26-34 48z" fill="url(#rambut)"/><path d="M-50-276c14-22 44-30 70-22-24 0-46 8-58 26z" fill="#7a5a4b" opacity=".7"/>
+      <g transform="rotate(-7 -20 -40)"><path d="M-84-96h112l6 96H-90z" fill="#c9dae2"/><path d="M-80-102h112l6 96H-86z" fill="#fff"/><path d="M-66-86h40v5h-40zM-66-74h82v4h-82zM-66-64h74v4h-74z" fill="#a9c3cf"/><rect x="-66" y="-52" width="34" height="30" rx="3" fill="#17a6a9"/><rect x="-26" y="-52" width="44" height="6" rx="3" fill="#c6dbe3"/><rect x="-26" y="-40" width="36" height="6" rx="3" fill="#c6dbe3"/></g>
+      <path d="M-120 20c-10-60 2-84 26-86 18 0 22 18 22 36z" fill="#1b3a5c"/><path d="M-96-54c16-12 34-8 36 2s-8 18-24 18z" fill="#f0b185"/>
+    </g>
+    <!-- saudara depan -->
+    <ellipse cx="480" cy="560" rx="190" ry="26" fill="#0b2036" opacity=".18" filter="url(#lembut)"/>
+    <g transform="translate(486 574) scale(1.260)">
+      <path d="M-126 10C-134-66-114-114-64-128l34-12h60l34 12c50 14 70 62 62 138z" fill="url(#bajuA)"/>
+      <path d="M-58-131c-6-22 24-30 58-30s64 8 58 30c-14 26-36 38-58 38s-44-12-58-38z" fill="#0a7278"/><path d="M-40-138c14 26 66 26 80 0-6 34-22 40-40 40s-34-6-40-40z" fill="#075a60"/>
+      <path d="M-22-98v42M22-98v38" stroke="#eafafa" stroke-width="5" stroke-linecap="round"/>
+      <use href="#wajah"/>
+      <g fill="none" stroke="#12202e" stroke-width="5"><rect x="-47" y="-238" width="42" height="36" rx="13"/><rect x="5" y="-238" width="42" height="36" rx="13"/><path d="M-5-224q5-4 10 0M-47-226l-17-4M47-226l17-4"/></g>
+      <path d="M-70-222c-14-28-12-56 4-70-2-18 18-32 34-28 12-16 44-16 54-2 20-6 40 8 40 26 18 14 18 46 6 74-4-18-8-28-14-36-10 4-20 2-26-4-10 10-28 12-38 2-10 8-26 8-34 0-14 8-22 20-26 38z" fill="url(#rambut)"/>
+      <path d="M-58-284c6-16 22-22 34-18-14 4-22 10-26 22zM-14-310c12-10 30-10 40 0-14-2-26 2-32 10zM36-300c14 0 24 10 24 22-6-8-14-12-26-12z" fill="#7d5c4c" opacity=".75"/>
+      <svg x="58" y="-78" width="34" height="34"><use href="#logoputih"/></svg>
+    </g>
+    <!-- meja -->
+    <path d="M0 566h760v14a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" fill="#c3d9e1"/><rect y="556" width="760" height="22" rx="11" fill="url(#meja)"/><path d="M20 590h720v50H20z" fill="#fff" opacity=".55"/>
+    <!-- lengan dan laptop -->
+    <path d="M330 566c-4-56 14-92 42-92 26 2 30 34 30 60l-4 32z" fill="#0a7278"/><path d="M646 566c4-56-14-92-42-92-26 2-30 34-30 60l4 32z" fill="#075a60"/>
+    <path d="M372 414h222a14 14 0 0 1 14 12l14 126H344l14-126a14 14 0 0 1 14-12z" fill="url(#logam)"/><path d="M372 414h222a14 14 0 0 1 14 12l1 6H357l1-6a14 14 0 0 1 14-12z" fill="#fff" opacity=".45"/><path d="M328 550h310v7a7 7 0 0 1-7 7H335a7 7 0 0 1-7-7z" fill="#8496a5"/><path d="M328 550h310v4H328z" fill="#eef3f6"/>
+    <svg x="450" y="448" width="66" height="66"><use href="#logoputih"/></svg>
+    <!-- buku layanan -->
+    <g font-family="Red Hat Text, sans-serif" font-weight="600" font-size="17" fill="#fff">
+      <path d="M26 520h202v36H26a10 10 0 0 1 0-36z" fill="#24476c"/><path d="M212 524h16v28h-16z" fill="#f2f7f9"/><text x="42" y="544">Percetakan</text>
+      <path d="M38 484h186v36H38a10 10 0 0 1 0-36z" fill="#12304e"/><path d="M208 488h16v28h-16z" fill="#f2f7f9"/><text x="54" y="508">Alat Tulis</text>
+      <path d="M30 448h188v36H30a10 10 0 0 1 0-36z" fill="#0b8287"/><path d="M202 452h16v28h-16z" fill="#f2f7f9"/><text x="46" y="472">Fotokopi</text></g>
+    <!-- tempat pensil -->
+    <g><path d="m78 408-8-58 10-3 10 58z" fill="#f5b638"/><path d="m70 350 2-14 8 11z" fill="#f3cfa5"/><path d="M96 408v-66h11v66z" fill="#ee7c7c"/><path d="m96 342 5-13 6 13z" fill="#f3cfa5"/><path d="m114 408 11-54 10 2-9 52z" fill="#17a6a9"/><path d="M64 396h76l-6 48a5 5 0 0 1-5 4H75a5 5 0 0 1-5-4z" fill="#fff"/><path d="M112 396h28l-6 48a5 5 0 0 1-5 4h-22c5-16 6-34 5-52z" fill="#cfdfe6"/></g>
+    <!-- cangkir dan tanaman -->
+    <g transform="translate(15 0)"><path d="M676 510c20-4 20 32-4 30" fill="none" stroke="#dbe7ec" stroke-width="7"/><path d="M630 500h46v46a11 11 0 0 1-11 11h-24a11 11 0 0 1-11-11z" fill="#fff"/><path d="M660 500h16v46a11 11 0 0 1-11 11h-10c5-18 6-38 5-57z" fill="#d6e4ea"/><svg x="636" y="516" width="26" height="26"><use href="#logo"/></svg></g>
+    <svg x="686" y="446" width="80" height="113"><use href="#tanaman"/></svg>
+    <!-- struk melayang -->
+    <g transform="rotate(-7 80 190)"><path d="M26 112h112v150l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="#0b2036" opacity=".13" transform="translate(9 12)"/><path d="M26 112h112v150l-14-10-14 10-14-10-14 10-14-10-14 10-14-10-14 10z" fill="#fff"/><rect x="26" y="112" width="112" height="30" fill="#0b8287"/><text x="82" y="133" text-anchor="middle" font-family="Red Hat Text, sans-serif" font-weight="600" font-size="15" fill="#fff">Struk</text><path d="M40 158h50v6H40zM40 174h62v6H40zM40 190h42v6H40z" fill="#b9d0da"/><path d="M108 158h16v6h-16zM112 174h12v6h-12zM106 190h18v6h-18z" fill="#7fa6b5"/><path d="M40 210h84" stroke="#b9d0da" stroke-width="2" stroke-dasharray="5 4"/><path d="M40 222h36v9H40zM94 222h30v9H94z" fill="#0b2036"/></g>
+    <path d="m170 104 10-22M190 122l24-14M150 92l-2-22" stroke="#17b3b5" stroke-width="6" stroke-linecap="round"/>
+    <!-- gelembung -->
+    <g><path d="M596 26h148a14 14 0 0 1 14 14v64a14 14 0 0 1-14 14H636l-26 24 2-24h-16a14 14 0 0 1-14-14V40a14 14 0 0 1 14-14z" fill="#0b2036" opacity=".1" transform="translate(-3 8)"/><path d="M596 26h148a14 14 0 0 1 14 14v64a14 14 0 0 1-14 14H636l-26 24 2-24h-16a14 14 0 0 1-14-14V40a14 14 0 0 1 14-14z" fill="#fff"/><g transform="translate(600 48)" class="garis" style="color:#0b8287;stroke-width:3"><path d="M10 14V2h22v12M10 32H3V15h36v17h-7M10 25h22v13H10z"/></g><text font-family="Red Hat Text, sans-serif" font-weight="600" font-size="17" fill="#0b2036"><tspan x="654" y="66">Kirim file,</tspan><tspan x="654" y="90">kami cetak</tspan></text></g>
+  </svg>
+  </div>
+</div></div>
+
+<div class="isi"><div class="fakta">
+  <div><i><svg class="garis" viewBox="0 0 24 24"><path d="M4 20 5 15 16 4l4 4L9 19zM13 7l4 4"/></svg></i><p><b data-i="fakta1">300+</b><span data-i="faktaKet1">Barang alat tulis</span></p></div>
+  <div><i><svg class="garis" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg></i><p><b data-i="fakta2">5 jenis</b><span data-i="faktaKet2">Transaksi ATM mini</span></p></div>
+  <div><i><svg class="garis" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></i><p><b data-i="fakta3">Scan QR</b><span data-i="faktaKet3">Kirim file dari HP</span></p></div>
+  <div><i><svg class="garis" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11.500V17c3 3 9 3 12 0v-5.500M22 9v6"/></svg></i><p><b data-i="fakta4">SIPLAH</b><span data-i="faktaKet4">Pesanan sekolah</span></p></div>
+</div></div>
+
+<section id="layanan"><div class="isi">
+  <div class="kepala"><p class="kecil">Layanan kami</p><h2><b data-i="layananJudul1">Lebih dari Sekadar Fotokopi</b> <span data-i="layananJudul2">Satu Tempat, Banyak Urusan</span></h2><p data-i="layananKet">Dari selembar fotokopi sampai pengadaan barang sekolah. Pilih layanan untuk bertanya lewat WhatsApp.</p></div>
+  <div class="layanan">
+    <a data-layanan="1"><span class="lambang" style="background:linear-gradient(140deg,#1bb8bd,#0a7f86)"><svg class="garis" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 18H3V9h18v9h-4M7 14h10v7H7z"/></svg></span><div><h3 data-i="layanan1">Fotokopi &amp; Print</h3><p data-i="isi1">Fotokopi dan cetak dokumen, langsung dari file di HP Anda.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+    <a data-layanan="2"><span class="lambang" style="background:linear-gradient(140deg,#5cc995,#2a9264)"><svg class="garis" viewBox="0 0 24 24"><path d="M4 20 5 15 16 4l4 4L9 19zM13 7l4 4M13 20h7"/></svg></span><div><h3 data-i="layanan2">Alat Tulis Kantor</h3><p data-i="isi2">Alat tulis, lem, map, dan perlengkapan sekolah.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+    <a data-layanan="3"><span class="lambang" style="background:linear-gradient(140deg,#a596ee,#6f5bd0)"><svg class="garis" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><div><h3 data-i="layanan3">Percetakan</h3><p data-i="isi3">Pesan cetakan sesuai kebutuhan, dengan tanggal jadi yang dicatat.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+    <a data-layanan="4"><span class="lambang" style="background:linear-gradient(140deg,#ffc24d,#e08e0b)"><svg class="garis" viewBox="0 0 24 24"><path d="M3 5h18v8H3zM7 13v7h10v-7M12 7.500v3M10 17h4"/></svg></span><div><h3 data-i="layanan4">ATM Mini</h3><p data-i="isi4">Tarik tunai, setor tunai, dan transfer antarbank.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+    <a data-layanan="5"><span class="lambang" style="background:linear-gradient(140deg,#ff8b9c,#e0496a)"><svg class="garis" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM11 18h2M13 6l-3 4h4l-3 4"/></svg></span><div><h3 data-i="layanan5">Top Up &amp; Tagihan</h3><p data-i="isi5">Isi saldo e-wallet dan bayar tagihan bulanan.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+    <a data-layanan="6"><span class="lambang" style="background:linear-gradient(140deg,#4ea3e0,#2264a8)"><svg class="garis" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6M12 5V2h4"/></svg></span><div><h3 data-i="layanan6">Pengadaan Sekolah</h3><p data-i="isi6">Pesanan lewat SIPLAH atau langsung, lengkap dengan dokumennya.</p></div><span class="panah"><svg aria-hidden="true"><use href="#lanjut"/></svg></span></a>
+  </div>
+</div></section>
+
+<div class="kirim" id="kirimfile" data-bagian="kirimTampil"><div class="isi">
+  <div><h2>Mau print? <span>Cukup scan QR di toko</span></h2><p>Tidak perlu flashdisk, dan tidak perlu menyimpan nomor kasir.</p></div>
+  <ol>
+    <li><svg viewBox="0 0 160 132" aria-hidden="true"><path d="M40 122h80l-8-14H48z" fill="#07182a"/><rect x="42" y="8" width="76" height="102" rx="8" fill="#fff"/><path d="M42 16a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v12H42z" fill="#17a6a9"/><path d="M54 38h20v20H54zM86 38h20v20H86zM54 70h20v20H54z" fill="none" stroke="#0b2036" stroke-width="5"/><path d="M61 45h6v6h-6zM93 45h6v6h-6zM61 77h6v6h-6zM84 68h8v8h-8zM98 68h10v6H98zM84 82h6v10h-6zM96 80h12v12H96z" fill="#0b2036"/></svg><b>Scan QR</b>Arahkan kamera HP ke kode QR di meja kasir.</li>
+    <li><svg viewBox="0 0 160 132" aria-hidden="true"><rect x="48" y="4" width="64" height="122" rx="12" fill="#07182a"/><rect x="53" y="10" width="54" height="110" rx="8" fill="#e3f6f8"/><path d="M62 28h22l12 12v36H62z" fill="#fff"/><path d="M84 28v12h12z" fill="#8fd6da"/><path d="M67 48h22v4H67zM67 57h22v4H67zM67 66h14v4H67z" fill="#a9c3cf"/><rect x="60" y="90" width="40" height="18" rx="9" fill="#0b8287"/><path d="M80 104v-9m-4 3.5 4-4 4 4" class="garis" style="color:#fff"/></svg><b>Pilih file</b>Unggah dokumen atau foto yang ingin dicetak.</li>
+    <li><svg viewBox="0 0 160 132" aria-hidden="true"><path d="M50 8h60v44H50z" fill="#dbe9ef"/><rect x="24" y="42" width="112" height="56" rx="10" fill="#f4f9fb"/><path d="M96 42h30a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H88c8-18 10-37 8-56z" fill="#cbdce4"/><rect x="36" y="54" width="22" height="6" rx="3" fill="#17a6a9"/><path d="M44 78h72v6H44z" fill="#0b2036"/><path d="M50 81h60l5 45H45z" fill="#fff"/><path d="M58 92h30v4H58zM57 101h44v4H57zM56 110h38v4H56z" fill="#a9c3cf"/></svg><b>Ambil hasilnya</b>File masuk ke kasir, lalu dicetak.</li>
+  </ol>
+</div></div>
+
+<div class="isi" id="kontak"><div class="ajak">
+  <svg viewBox="0 0 520 330" aria-hidden="true">
+    <svg x="4" y="110" width="150" height="212"><use href="#tanaman"/></svg>
+    <path d="M150 34h330a14 14 0 0 1 14 14v236H136V48a14 14 0 0 1 14-14z" fill="#16283a"/><rect x="146" y="46" width="338" height="226" rx="4" fill="#f3fbfc"/>
+    <path d="M100 284h430v14a18 18 0 0 1-18 18H118a18 18 0 0 1-18-18z" fill="#b5c4cf"/><path d="M100 284h430v7H100z" fill="#eef4f7"/><path d="M280 284h70a8 8 0 0 1-8 8h-54a8 8 0 0 1-8-8z" fill="#93a6b4"/>
+    <rect x="146" y="46" width="338" height="42" fill="#0b8287"/><svg x="156" y="54" width="26" height="26"><use href="#logoputih"/></svg>
+    <g font-family="Red Hat Text, sans-serif" font-weight="600"><text x="190" y="73" font-size="16" fill="#fff">Kasir Toko</text>
+    <g fill="#fff" stroke="#d5e8ed"><rect x="158" y="100" width="94" height="76" rx="8"/><rect x="262" y="100" width="94" height="76" rx="8"/><rect x="158" y="186" width="94" height="76" rx="8"/><rect x="262" y="186" width="94" height="76" rx="8"/></g>
+    <rect x="166" y="108" width="78" height="38" rx="5" fill="#d8f3f5"/><rect x="270" y="108" width="78" height="38" rx="5" fill="#fdebc8"/><rect x="166" y="194" width="78" height="38" rx="5" fill="#fbd9df"/><rect x="270" y="194" width="78" height="38" rx="5" fill="#e2dcfb"/>
+    <path d="M192 114h26v27h-26z" fill="#fff" stroke="#17a6a9" stroke-width="2"/><path d="m296 140 4-10 18-18 7 7-18 18z" fill="#f0a91f"/><path d="M190 202h30v23h-30z" fill="#e0496a"/><path d="m309 200 22 12-22 12-22-12z" fill="#6f5bd0"/>
+    <g font-size="13" fill="#0b2036"><text x="168" y="166">Fotokopi</text><text x="272" y="166">Pulpen</text><text x="168" y="252">Buku</text><text x="272" y="252">Cetak</text></g>
+    <rect x="366" y="100" width="108" height="162" rx="8" fill="#fff"/><text x="378" y="122" font-size="14" fill="#0b2036">Keranjang</text><path d="M378 136h48v6h-48zM378 154h60v6h-60zM378 172h40v6h-40z" fill="#c1d6df"/><path d="M446 136h16v6h-16zM450 154h12v6h-12zM444 172h18v6h-18z" fill="#86aab9"/><rect x="376" y="226" width="88" height="26" rx="8" fill="#0b8287"/><text x="420" y="244" text-anchor="middle" font-size="14" fill="#fff">Bayar</text></g>
+  </svg>
+  <div><h2><b data-i="ajak1">Ada yang ingin dicetak</b> <span data-i="ajak2">atau dipesan?</span></h2><p data-i="ajakKet">Ceritakan kebutuhan Anda. Kami bantu hitung jumlah dan harganya.</p><a class="tombol" id="chat">Chat WhatsApp <svg aria-hidden="true"><use href="#kanan"/></svg></a></div>
+</div></div>
+</main>
+
+<footer><div class="isi">
+  <ul>
+    <li data-kontak="alamat" hidden><span><svg aria-hidden="true"><use href="#peta"/></svg><b></b></span></li>
+    <li data-kontak="telepon" hidden><a><svg aria-hidden="true"><use href="#telepon"/></svg><b></b></a></li>
+    <li data-kontak="email" hidden><a><svg class="garis" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></svg><b></b></a></li>
+    <li data-kontak="jam" hidden><span><svg class="garis" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2"/></svg><b></b></span></li>
+    <li><a href="./?masuk"><svg class="garis" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4M18 12H9"/></svg>Masuk aplikasi (khusus petugas)</a></li>
+  </ul>
+  <p><b id="namacv">CV. Sepintar Dua Saudara</b> &nbsp;|&nbsp; Pengelola Toko BJA</p>
+</div></footer>
+<script src="js/config.js?v=18"></script>
+<script src="js/landing.js?v=18"></script>
+</body>
+</html>

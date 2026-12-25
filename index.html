@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E1C55">
 <title>Toko BJA</title>
+<script>
+/* Pengunjung yang belum masuk melihat landing page dulu. Aplikasi terpasang, petugas yang sudah masuk, dan tombol Masuk Aplikasi (?masuk) langsung ke sini. */
+(function () {
+  try {
+    if (location.hash || location.search || !navigator.onLine || localStorage.bja_token || navigator.standalone || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches) return;
+    if (Date.now() - Number(localStorage.bja_landing_mati || 0) < 216e5) return; // landing page dimatikan Pemilik
+    location.replace('perusahaan.html');
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="ikon/ikon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png">
@@ -17,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@600;700;800&family=Red+Hat+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=account_balance,account_balance_wallet,add,add_circle,approval,apps,arrow_back,atm,backup,bar_chart,barcode_scanner,battery_charging_full,bolt,calendar_month,camping,category,check_circle,chevron_right,close,content_copy,dark_mode,database,delete,description,download,edit,edit_note,filter_list,folder,history,home,hourglass_empty,image,info,inventory_2,key,location_city,logout,mail,menu_book,monitoring,music_note,notifications,payments,pending_actions,person,photo_camera,picture_as_pdf,point_of_sale,print,qr_code_2,receipt,receipt_long,remove,save,savings,school,search,sell,send_money,smartphone,store,storefront,style,swap_horiz,sync,table_view,task_alt,trending_up,tune,upload_file,verified_user,warning,water_drop&display=block">
-<link rel="stylesheet" href="css/style.css?v=17">
-<link rel="stylesheet" href="css/stitch.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/stitch.css?v=18">
 <script>
 /* Tema dipasang sebelum halaman digambar. Tanpa pilihan, mengikuti pengaturan perangkat. */
 function pasangTema() { var t = ''; try { t = localStorage.bja_tema || ''; } catch (e) {} t = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'gelap' : 'terang'); document.documentElement.dataset.tema = t; }
@@ -28,30 +38,31 @@ pasangTema(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change
 <body>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js?v=17"></script>
-<script src="js/ikon.js?v=17"></script>
-<script src="js/api.js?v=17"></script>
-<script src="js/cetak.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
-<script src="js/pwa.js?v=17"></script>
-<script src="js/panggung.js?v=17"></script>
-<script src="js/impor.js?v=17"></script>
-<script src="js/hal-atm.js?v=17"></script>
-<script src="js/hal-toko.js?v=17"></script>
-<script src="js/garis.js?v=17"></script>
-<script src="js/pindai.js?v=17"></script>
-<script src="js/hal-report.js?v=17"></script>
-<script src="js/hal-kontrol.js?v=17"></script>
-<script src="js/hal-ubah.js?v=17"></script>
-<script src="js/qr.js?v=17"></script>
-<script src="js/hal-file.js?v=17"></script>
-<script src="js/ekspor.js?v=17"></script>
-<script src="js/hal-laporan.js?v=17"></script>
-<script src="js/dokumen-cv.js?v=17"></script>
-<script src="js/hal-cv.js?v=17"></script>
-<script src="js/hal-cvdok.js?v=17"></script>
-<script src="js/hal-peralihan.js?v=17"></script>
-<script src="js/hal-migrasi.js?v=17"></script>
-<script src="js/mulai.js?v=17"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/ikon.js?v=18"></script>
+<script src="js/api.js?v=18"></script>
+<script src="js/cetak.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
+<script src="js/pwa.js?v=18"></script>
+<script src="js/panggung.js?v=18"></script>
+<script src="js/impor.js?v=18"></script>
+<script src="js/hal-atm.js?v=18"></script>
+<script src="js/hal-toko.js?v=18"></script>
+<script src="js/garis.js?v=18"></script>
+<script src="js/pindai.js?v=18"></script>
+<script src="js/hal-landing.js?v=18"></script>
+<script src="js/hal-report.js?v=18"></script>
+<script src="js/hal-kontrol.js?v=18"></script>
+<script src="js/hal-ubah.js?v=18"></script>
+<script src="js/qr.js?v=18"></script>
+<script src="js/hal-file.js?v=18"></script>
+<script src="js/ekspor.js?v=18"></script>
+<script src="js/hal-laporan.js?v=18"></script>
+<script src="js/dokumen-cv.js?v=18"></script>
+<script src="js/hal-cv.js?v=18"></script>
+<script src="js/hal-cvdok.js?v=18"></script>
+<script src="js/hal-peralihan.js?v=18"></script>
+<script src="js/hal-migrasi.js?v=18"></script>
+<script src="js/mulai.js?v=18"></script>
 </body>
 </html>
